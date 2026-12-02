@@ -1,0 +1,19 @@
+{
+  "action": "completed",
+  "payload": {
+    "action": "completed",
+    "workflow_run": {
+      "id": 22288784378,
+      "name": "Software Composition Analysis - SnakeYAML-CVE-2022-1471-POC",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    "repository": {
+      "owner": {
+        "login": "skimMlik"
+      },
+      "name": "veracode",
+      "has_pull_requests": true
+    }
+  }
+}

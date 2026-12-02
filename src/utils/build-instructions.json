@@ -1,0 +1,189 @@
+{
+  "default": [
+    {
+      "build_tool": "NA",
+      "repository_dispatch_type": {
+        "veracode_sast_pipeline_scan": "unidentified-lang-pipeline-scan",
+        "veracode_sast_policy_scan": "unidentified-lang-policy-scan",
+        "veracode_sast_sandbox_scan": "unidentified-lang-sandbox-scan"
+      },
+      "veracode_sca_scan": "false"
+    }
+  ],
+  "Java": [
+    {
+      "build_tool": "NA",
+      "repository_dispatch_type": {
+        "veracode_sast_pipeline_scan": "java-pipeline-scan",
+        "veracode_sast_policy_scan": "java-policy-scan",
+        "veracode_sast_sandbox_scan": "java-sandbox-scan"
+      },
+      "veracode_sca_scan": "true"
+    }
+  ],
+  "Kotlin": [
+    {
+      "build_tool": "NA",
+      "repository_dispatch_type": {
+        "veracode_sast_pipeline_scan": "java-pipeline-scan",
+        "veracode_sast_policy_scan": "java-policy-scan",
+        "veracode_sast_sandbox_scan": "java-sandbox-scan"
+      },
+      "veracode_sca_scan": "true"
+    }
+  ],
+  "JavaScript": [
+    {
+      "build_tool": "NA",
+      "repository_dispatch_type": {
+        "veracode_sast_pipeline_scan": "source-code-pipeline-scan",
+        "veracode_sast_policy_scan": "source-code-policy-scan",
+        "veracode_sast_sandbox_scan": "source-code-sandbox-scan"
+      },
+      "veracode_sca_scan": "true"
+    }
+  ],
+  "TypeScript": [
+    {
+      "build_tool": "NA",
+      "repository_dispatch_type": {
+        "veracode_sast_pipeline_scan": "source-code-pipeline-scan",
+        "veracode_sast_policy_scan": "source-code-policy-scan",
+        "veracode_sast_sandbox_scan": "source-code-sandbox-scan"
+      },
+      "veracode_sca_scan": "true"
+    }
+  ],
+  "Python": [
+    {
+      "build_tool": "NA",
+      "repository_dispatch_type": {
+        "veracode_sast_pipeline_scan": "source-code-pipeline-scan",
+        "veracode_sast_policy_scan": "source-code-policy-scan",
+        "veracode_sast_sandbox_scan": "source-code-sandbox-scan"
+      },
+      "veracode_sca_scan": "true"
+    }
+  ],
+  "PLSQL": [
+    {
+      "build_tool": "NA",
+      "repository_dispatch_type": {
+        "veracode_sast_pipeline_scan": "plsql-pipeline-scan",
+        "veracode_sast_policy_scan": "plsql-policy-scan",
+        "veracode_sast_sandbox_scan": "plsql-sandbox-scan"
+      },
+      "veracode_sca_scan": "false"
+    }
+  ],
+  "TSQL": [
+    {
+      "build_tool": "NA",
+      "repository_dispatch_type": {
+        "veracode_sast_pipeline_scan": "tsql-pipeline-scan",
+        "veracode_sast_policy_scan": "tsql-policy-scan",
+        "veracode_sast_sandbox_scan": "tsql-sandbox-scan"
+      },
+      "veracode_sca_scan": "false"
+    }
+  ],
+  "C#": [
+    {
+      "build_tool": "NA",
+      "repository_dispatch_type": {
+        "veracode_sast_pipeline_scan": "dot-net-pipeline-scan",
+        "veracode_sast_policy_scan": "dot-net-policy-scan",
+        "veracode_sast_sandbox_scan": "dot-net-sandbox-scan"
+      },
+      "veracode_sca_scan": "true"
+    }
+  ],
+  "PHP": [
+    {
+      "build_tool": "NA",
+      "repository_dispatch_type": {
+        "veracode_sast_pipeline_scan": "php-pipeline-scan",
+        "veracode_sast_policy_scan": "php-policy-scan",
+        "veracode_sast_sandbox_scan": "php-sandbox-scan"
+      },
+      "veracode_sca_scan": "true"
+    }
+  ],
+  "Perl": [
+    {
+      "build_tool": "NA",
+      "repository_dispatch_type": {
+        "veracode_sast_pipeline_scan": "perl-pipeline-scan",
+        "veracode_sast_policy_scan": "perl-policy-scan",
+        "veracode_sast_sandbox_scan": "perl-sandbox-scan"
+      },
+      "veracode_sca_scan": "false"
+    }
+  ],
+  "Ruby": [
+    {
+      "build_tool": "NA",
+      "repository_dispatch_type": {
+        "veracode_sast_pipeline_scan": "ruby-pipeline-scan",
+        "veracode_sast_policy_scan": "ruby-policy-scan",
+        "veracode_sast_sandbox_scan": "ruby-sandbox-scan"
+      },
+      "veracode_sca_scan": "true"
+    }
+  ],
+  "Go": [
+    {
+      "build_tool": "NA",
+      "repository_dispatch_type": {
+        "veracode_sast_pipeline_scan": "go-pipeline-scan",
+        "veracode_sast_policy_scan": "go-policy-scan",
+        "veracode_sast_sandbox_scan": "go-sandbox-scan"
+      },
+      "veracode_sca_scan": "true"
+    }
+  ],
+  "Visual Basic 6.0": [
+    {
+      "build_tool": "NA",
+      "repository_dispatch_type": {
+        "veracode_sast_pipeline_scan": "vb6-pipeline-scan",
+        "veracode_sast_policy_scan": "vb6-policy-scan",
+        "veracode_sast_sandbox_scan": "vb6-sandbox-scan"
+      },
+      "veracode_sca_scan": "false"
+    }
+  ],
+  "Apex": [
+    {
+      "build_tool": "NA",
+      "repository_dispatch_type": {
+        "veracode_sast_pipeline_scan": "apex-pipeline-scan",
+        "veracode_sast_policy_scan": "apex-policy-scan",
+        "veracode_sast_sandbox_scan": "apex-sandbox-scan"
+      },
+      "veracode_sca_scan": "false"
+    }
+  ],
+  "Dart": [
+    {
+      "build_tool": "NA",
+      "repository_dispatch_type": {
+        "veracode_sast_pipeline_scan": "dart-pipeline-scan",
+        "veracode_sast_policy_scan": "dart-policy-scan",
+        "veracode_sast_sandbox_scan": "dart-sandbox-scan"
+      },
+      "veracode_sca_scan": "false"
+    }
+  ],
+  "Scala": [
+    {
+      "build_tool": "NA",
+      "repository_dispatch_type": {
+        "veracode_sast_pipeline_scan": "scala-pipeline-scan",
+        "veracode_sast_policy_scan": "scala-policy-scan",
+        "veracode_sast_sandbox_scan": "scala-sandbox-scan"
+      },
+      "veracode_sca_scan": "true"
+    }
+  ]
+}

@@ -1,0 +1,11 @@
+{
+    "ignore": [
+        "src/utils/temp-clone-*",
+        "src/utils/temp-clone-*/**",
+        "src/utils/target-veracode-*",
+        "src/utils/target-veracode-*/**",
+        "src/utils/veracode-repo*"
+    ],
+    "watch": ["src"],
+    "exec": "node --inspect ./src/index.js"
+}

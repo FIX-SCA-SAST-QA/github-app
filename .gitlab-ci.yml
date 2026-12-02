@@ -1,0 +1,166 @@
+image: node:22-alpine
+
+include:
+  - project: "prodsec/veracode"
+    file:
+      - "/templates/pipeline-scan.yml"
+      - "/templates/sast-policy-scan.yml"
+      - "/templates/sca-scan.yml"
+      - '/templates/check-veracode-creds.yml'
+  - project: "vnext/library/vnext-gitlab-ci-templates"
+    ref: "master"
+    file:
+      - "shared-services-ecr-publishing.yaml"
+
+
+variables:
+  PIPELINE_SCAN_TARGET: "${CI_PROJECT_NAME}.zip"
+  VERACODE_API_KEY_ID: "${VERACODE_API_KEY_ID}"
+  VERACODE_API_KEY_SECRET: "${VERACODE_API_KEY_SECRET}"
+  SCAN_POLICY_DOCKER_IMG: docker-ro.laputa.veracode.io/agora/buildbox:centos7-m1-java8-latest
+
+# Rule to run job on dev branches only
+.dev-only-rule: &dev-only-rule
+  - if: '$CI_PIPELINE_SOURCE == "push" && ($CI_COMMIT_BRANCH != $CI_DEFAULT_BRANCH)'
+    when: always
+  - when: never
+
+# Rule to run job on merge request, main branch, or feature branch push
+.break-build-push-rule: &break-build-push-rule
+  - if: '$CI_PIPELINE_SOURCE == "merge_request_event" && ($CI_MERGE_REQUEST_TARGET_BRANCH_NAME == $CI_DEFAULT_BRANCH)'
+
+
+# Rule to run job on merge request, main branch, or feature branch push
+.policy-push-rule: &policy-push-rule
+  - if: '$CI_PIPELINE_SOURCE == "push" && ($CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH)'
+
+
+# Rule for schedules
+.schedule-rule: &schedule-rule
+  if: $CI_PIPELINE_SOURCE == "schedule"
+
+ # Rule to run job on merge request, main branch, or feature branch push
+.merge-request-main-branch-or-push-rule: &merge-request-main-branch-or-push-rule
+  - if: $CI_PIPELINE_SOURCE == "push"
+  - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+  - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+
+# Push node_modules to cache
+.pull-push-cache: &pull-push-cache
+  cache:
+    key: "$CI_COMMIT_REF_NAME"
+    paths:
+      - node_modules/
+    policy: pull-push
+
+# Pull node_modules from cache
+.pull-cache: &pull-cache
+  cache:
+    key: "$CI_COMMIT_REF_NAME"
+    paths:
+      - node_modules/
+    policy: pull
+
+# NPM install script. Needed to pull from NPM registries.
+.npm-ci-script: &npm-ci-script
+  - npm config set -- //gitlab.laputa.veracode.io/v4/projects/${REGISTRY_CI_PROJECT_ID}/packages/npm/:_authToken='6-JTgGq6ALYqcTS67R0tcm86MQp1OjJtNgk.01.0z1cmosaj'
+  - npm config set @repo-tools:registry https://gitlab.laputa.veracode.io/v4/projects/${REGISTRY_CI_PROJECT_ID}/packages/npm/
+  - npm ci
+
+
+stages:
+  - security-tests
+  - build
+  - test
+  - download-veracode-jar
+  - scan
+  - publish-ecr
+
+test:
+  stage: test
+  <<: *pull-push-cache
+  before_script:
+    - *npm-ci-script
+  script:
+    - npm install
+    - npm run testCoverage -- --ci --detectOpenHandles --maxWorkers=2 --forceExit
+  artifacts:
+    paths: []
+  allow_failure: true
+  rules:
+    - *merge-request-main-branch-or-push-rule
+
+build:
+  stage: build
+  <<: *pull-cache
+  script:
+    - apk update
+    - apk add --no-cache zip
+    - zip -rq $PIPELINE_SCAN_TARGET . -x "test/*" ".git/*" "node_modules/*"
+  artifacts:
+    when: always
+    paths:
+      - $PIPELINE_SCAN_TARGET
+      - public
+  rules:
+    - when: always
+
+check-veracode-creds:
+    stage: security-tests
+    variables:
+      VERACODE_API_KEY_ID: "${VERACODE_API_KEY_ID}"
+      VERACODE_API_KEY_SECRET: "${VERACODE_API_KEY_SECRET}"
+
+Scan:Agent:
+  allow_failure: true
+  extends: .sca-scan-dev
+  stage: scan
+  variables:
+    SCA_SCAN_OPTIONS: "--allow-dirty"
+  before_script:
+    - apk add --no-cache curl
+  when: always
+
+Scan:Pipeline:
+  extends: .pipeline-scan-dev
+  stage: scan
+  rules:
+    - *dev-only-rule
+
+Scan:PipelineScanRelease:
+  stage: scan
+  extends: .pipeline-scan-release-no-skip
+  rules:
+    - *break-build-push-rule
+    - *schedule-rule
+
+Scan:Policy:
+  stage: scan
+  image: $SCAN_POLICY_DOCKER_IMG
+  script:
+    - export CURRENT_DATE=`date +%Y%m%d_%H%M%S`
+    - java -jar ${CI_PROJECT_DIR}/veracode/vosp-api-wrappers-java.jar -vid ${VERACODE_API_KEY_ID} -vkey ${VERACODE_API_KEY_SECRET}
+      -action UploadAndScan -appname ${CI_PROJECT_NAME} -createprofile true -autoscan true
+      -filepath ${PIPELINE_SCAN_TARGET} -version scheduled_${CURRENT_DATE}
+  rules:
+    - *policy-push-rule
+    - *schedule-rule
+
+download-veracode-jar:
+  stage: download-veracode-jar
+  script:
+    - apk add --no-cache curl
+    - mkdir -p veracode
+    - curl -L -o veracode/vosp-api-wrappers-java.jar https://repo1.maven.org/maven2/com/veracode/vosp/api/wrappers/vosp-api-wrappers-java/24.7.14.0/vosp-api-wrappers-java-24.7.14.0.jar
+  artifacts:
+    paths:
+      - veracode/vosp-api-wrappers-java.jar
+  rules:
+      - *policy-push-rule
+      - *schedule-rule
+
+# Publish stage
+Publish Docker Image To vNext Registry:
+  stage: publish-ecr
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "push" || $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH'

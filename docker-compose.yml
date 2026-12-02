@@ -1,0 +1,83 @@
+
+services:
+  postgres:
+    image: postgres:15-alpine
+    container_name: veracode-postgres
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: admin
+      POSTGRES_DB: github_integration_tool_dev
+    ports:
+      - "5432:5432"
+    volumes:
+      - ${POSTGRES_VOLUME_DIR:-/tmp/docker/volume/postgresql/data}:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 60s
+      timeout: 120s
+      retries: 5
+
+  mongo:
+    image: mongo:7
+    container_name: veracode-mongo
+    restart: always
+    ports:
+      - "27017:27017"
+    volumes:
+      - ${MONGO_VOLUME_DIR:-/tmp/docker/volume/mongo/data/db}:/data/db
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: admin
+      MONGO_INITDB_ROOT_PASSWORD: pass
+
+  mongo-express:
+    image: mongo-express
+    container_name: veracode-mongo-express
+    ports:
+      - 8081:8081
+    environment:
+      ME_CONFIG_MONGODB_URL: mongodb://admin:pass@mongo:27017/
+      ME_CONFIG_BASICAUTH_ENABLED: true
+      ME_CONFIG_BASICAUTH_USERNAME: mongoexpressuser
+      ME_CONFIG_BASICAUTH_PASSWORD: mongoexpresspass
+
+
+  localstack:
+    image: localstack/localstack:4.13
+    container_name: veracode-localstack
+    ports:
+      - "4566:4566"
+      - "4510-4559:4510-4559"
+    environment:
+      SERVICES: s3,sqs
+      DEBUG: ${DEBUG:-0}
+      AWS_DEFAULT_REGION: us-east-1
+    volumes:
+      - ${LOCALSTACK_VOLUME_DIR:-/tmp/docker/volume/localstack}:/var/lib/localstack"
+      - "/var/run/docker.sock:/var/run/docker.sock"
+    healthcheck:
+      test: ["CMD", "awslocal", "s3", "ls"]
+      interval: 60s
+      timeout: 120s
+
+
+  kafka:
+    image: apache/kafka:4.1.1
+    container_name: broker
+    environment:
+      KAFKA_NODE_ID: 1
+      KAFKA_PROCESS_ROLES: broker,controller
+      KAFKA_LISTENERS: PLAINTEXT://localhost:9092,CONTROLLER://localhost:9093
+      KAFKA_ADVERTISED_LISTENERS: PLAINTEXT://localhost:9092
+      KAFKA_CONTROLLER_LISTENER_NAMES: CONTROLLER
+      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: CONTROLLER:PLAINTEXT,PLAINTEXT:PLAINTEXT
+      KAFKA_CONTROLLER_QUORUM_VOTERS: 1@localhost:9093
+      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
+      KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR: 1
+      KAFKA_TRANSACTION_STATE_LOG_MIN_ISR: 1
+      KAFKA_GROUP_INITIAL_REBALANCE_DELAY_MS: 0
+      KAFKA_NUM_PARTITIONS: 3
+      
+volumes:
+  postgres_data:
+  mongo_data:
+  localstack_data:

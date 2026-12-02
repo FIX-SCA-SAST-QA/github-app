@@ -1,0 +1,31 @@
+{
+  "verbose": true,
+  "testEnvironment": "node",
+  "coverageProvider": "v8",
+  "transform": {
+    "^.+\\.js$": "babel-jest"
+  },
+  "collectCoverageFrom": [
+    "src/**/*.{js,jsx,ts,tsx}",
+    "!src/constant.js",
+    "!src/**/*.test.js",
+    "!src/**/__tests__/**"
+  ],
+  "coveragePathIgnorePatterns": [
+    "<rootDir>/node_modules/",
+    "<rootDir>/src/constant.js",
+    "<rootDir>/test/",
+    "<rootDir>/src/migrations"
+  ],
+  "coverageReporters": [
+    "text",
+    "lcov", 
+    "html"
+  ],
+  "testPathIgnorePatterns": [
+    "<rootDir>/node_modules/"
+  ],
+  "transformIgnorePatterns": [
+    "node_modules/(?!(@aws-sdk|@repo-tools|@octokit|universal-user-agent|before-after-hook|is-plain-object|@probot|probot)/)"
+  ]
+}

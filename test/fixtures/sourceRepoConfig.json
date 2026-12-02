@@ -1,0 +1,22 @@
+{
+  "status":200,
+  "url":"https://api.github.com/repos/veracode-local-org/example-javascript/contents/veracode.yml",
+  "data":{
+    "name": "veracode.yml",
+    "path": "veracode.yml",
+    "sha": "ab1770608e21a69c6824be2332f37c62e9bb54b7",
+    "size": 392,
+    "url": "https://api.github.com/repos/veraakarthikbharadwaj-org/example-javascript/contents/veracode.yml?ref=master",
+    "html_url": "https://github.com/veraakarthikbharadwaj-org/example-javascript/blob/master/veracode.yml",
+    "git_url": "https://api.github.com/repos/veraakarthikbharadwaj-org/example-javascript/git/blobs/28db95c16911126204d9370b1972f2c96bc299b9",
+    "download_url": "https://raw.githubusercontent.com/veraakarthikbharadwaj-org/example-javascript/master/veracode.yml",
+    "type": "file",
+    "content": "dmVyYWNvZGVfc3RhdGljX3NjYW46CiAgcHVzaDoKICAgIHRyaWdnZXI6IHRydWUKICAgIGJyYW5jaGVzX3RvX3J1bjoKICAgICAgLSAnKicKICAgIGJyYW5jaGVzX3RvX2V4Y2x1ZGU6CiAgcHVsbF9yZXF1ZXN0OgogICAgdHJpZ2dlcjogdHJ1ZQogICAgYWN0aW9uOgogICAgICAtIG9wZW5lZAogICAgICAtIHN5bmNocm9uaXplCiAgICB0YXJnZXRfYnJhbmNoOgogICAgICAtIGRlZmF1bHRfYnJhbmNoIAogIGJyZWFrX2J1aWxkX3BvbGljeV9maW5kaW5nczogdHJ1ZQogIGJyZWFrX2J1aWxkX29uX2Vycm9yOiBmYWxzZQogIHBvbGljeTogJ1ZlcmFjb2RlIFJlY29tbWVuZGVkIEhpZ2ggKyBTQ0EgUmFuZG9tIHBvbGljeSBuYW1lJwogIHVzZV9jdXN0b21fd29ya2Zsb3c6ICJkZWZhdWx0Igo=",
+      "encoding": "base64",
+      "_links": {
+         "self": "https://api.github.com/repos/veraakarthikbharadwaj-org/example-javascript/contents/veracode.yml?ref=master",
+         "git": "https://api.github.com/repos/veraakarthikbharadwaj-org/example-javascript/git/blobs/ab1770608e21a69c6824be2332f37c62e9bb54b7",
+         "html": "https://github.com/veraakarthikbharadwaj-org/example-javascript/blob/master/veracode.yml"
+    }
+  }
+}

@@ -1,0 +1,118 @@
+{
+  "action": "removed",
+  "installation": {
+    "id": 50428247,
+    "account": {
+      "login": "dglodichWrkFlws",
+      "id": 158174037,
+      "node_id": "O_kgDOCW2LVQ",
+      "avatar_url": "https://avatars.githubusercontent.com/u/158174037?v=4",
+      "gravatar_id": "",
+      "url": "https://api.github.com/users/dglodichWrkFlws",
+      "html_url": "https://github.com/dglodichWrkFlws",
+      "followers_url": "https://api.github.com/users/dglodichWrkFlws/followers",
+      "following_url": "https://api.github.com/users/dglodichWrkFlws/following{/other_user}",
+      "gists_url": "https://api.github.com/users/dglodichWrkFlws/gists{/gist_id}",
+      "starred_url": "https://api.github.com/users/dglodichWrkFlws/starred{/owner}{/repo}",
+      "subscriptions_url": "https://api.github.com/users/dglodichWrkFlws/subscriptions",
+      "organizations_url": "https://api.github.com/users/dglodichWrkFlws/orgs",
+      "repos_url": "https://api.github.com/users/dglodichWrkFlws/repos",
+      "events_url": "https://api.github.com/users/dglodichWrkFlws/events{/privacy}",
+      "received_events_url": "https://api.github.com/users/dglodichWrkFlws/received_events",
+      "type": "Organization",
+      "site_admin": false
+    },
+    "repository_selection": "selected",
+    "access_tokens_url": "https://api.github.com/app/installations/50428247/access_tokens",
+    "repositories_url": "https://api.github.com/installation/repositories",
+    "html_url": "https://github.com/organizations/dglodichWrkFlws/settings/installations/50428247",
+    "app_id": 892280,
+    "app_slug": "veracode-probot-app-local",
+    "target_id": 158174037,
+    "target_type": "Organization",
+    "permissions": {
+      "actions": "read",
+      "administration": "write",
+      "checks": "write",
+      "contents": "write",
+      "issues": "write",
+      "metadata": "read",
+      "pull_requests": "write"
+    },
+    "events": ["pull_request", "push", "workflow_run"],
+    "created_at": "2024-05-06T10:48:42.000-04:00",
+    "updated_at": "2024-05-06T10:55:46.000-04:00",
+    "single_file_name": null,
+    "has_multiple_single_files": false,
+    "single_file_paths": [],
+    "suspended_by": null,
+    "suspended_at": null
+  },
+  "repository_selection": "selected",
+  "repositories_added": [],
+  "repositories_removed": [
+    {
+      "id": 750351953,
+      "node_id": "R_kgDOLLl2UQ",
+      "name": "workflow-testing",
+      "full_name": "dglodichWrkFlws/workflow-testing",
+      "private": true
+    },
+    {
+      "id": 750949036,
+      "node_id": "R_kgDOLMKSrA",
+      "name": "apps-with-graphql",
+      "full_name": "dglodichWrkFlws/apps-with-graphql",
+      "private": true
+    },
+    {
+      "id": 751371953,
+      "node_id": "R_kgDOLMkGsQ",
+      "name": "old_veracode",
+      "full_name": "dglodichWrkFlws/old_veracode",
+      "private": false
+    },
+    {
+      "id": 751537705,
+      "node_id": "R_kgDOLMuOKQ",
+      "name": "restful-api-express-mongoose",
+      "full_name": "dglodichWrkFlws/restful-api-express-mongoose",
+      "private": true
+    },
+    {
+      "id": 751832265,
+      "node_id": "R_kgDOLNAMyQ",
+      "name": "test-probot-app",
+      "full_name": "dglodichWrkFlws/test-probot-app",
+      "private": true
+    },
+    {
+      "id": 796744795,
+      "node_id": "R_kgDOL31cWw",
+      "name": "test-app",
+      "full_name": "dglodichWrkFlws/test-app",
+      "private": false
+    }
+  ],
+  "requester": null,
+  "sender": {
+    "login": "dglodich",
+    "id": 115107003,
+    "node_id": "U_kgDOBtxkuw",
+    "avatar_url": "https://avatars.githubusercontent.com/u/115107003?v=4",
+    "gravatar_id": "",
+    "url": "https://api.github.com/users/dglodich",
+    "html_url": "https://github.com/dglodich",
+    "followers_url": "https://api.github.com/users/dglodich/followers",
+    "following_url": "https://api.github.com/users/dglodich/following{/other_user}",
+    "gists_url": "https://api.github.com/users/dglodich/gists{/gist_id}",
+    "starred_url": "https://api.github.com/users/dglodich/starred{/owner}{/repo}",
+    "subscriptions_url": "https://api.github.com/users/dglodich/subscriptions",
+    "organizations_url": "https://api.github.com/users/dglodich/orgs",
+    "repos_url": "https://api.github.com/users/dglodich/repos",
+    "events_url": "https://api.github.com/users/dglodich/events{/privacy}",
+    "received_events_url": "https://api.github.com/users/dglodich/received_events",
+    "type": "User",
+    "site_admin": false
+  }
+}
