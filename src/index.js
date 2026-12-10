@@ -116,7 +116,7 @@ expressApp.post("/api/v1/event", async (req, res) => {
     decryptSensitiveFields(probotConfig.probotapp);
 
     if (!probotConfig)
-        return res.status(HttpStatusCode.NotFound).send(`Unknown GitHub host: ${host}`);
+        return res.status(HttpStatusCode.NotFound).send(`Unknown GitHub host: ${encodeURIComponent(host)}`);
 
     try {
         const probotOptions = {
@@ -205,7 +205,7 @@ expressApp.post("/api/v1/event", async (req, res) => {
             `External: ${externalAfter}MB`
         );
 
-        res.status(HttpStatusCode.Ok).send(`${eventName} event has been processed successfully.`);
+        res.status(HttpStatusCode.Ok).send(`${encodeURIComponent(eventName)} event has been processed successfully.`);
     } catch (error) {
         // Memory on error
         const memError = process.memoryUsage();
@@ -217,7 +217,7 @@ expressApp.post("/api/v1/event", async (req, res) => {
             `Heap: ${heapError}MB/${heapMaxError}MB | ` +
             `Error: ${error.stack || error.message || error}`
         );
-        res.status(HttpStatusCode.InternalServerError).send(`Error processing ${eventName} event from analytics_host: ${host}`);
+        res.status(HttpStatusCode.InternalServerError).send(`Error processing ${encodeURIComponent(eventName)} event from analytics_host: ${encodeURIComponent(host)}`);
     }
 });
 
@@ -316,7 +316,7 @@ expressApp.get('/api/v1/hosts', validatePrincipal ,async (req, res) => {
         const response = await getHostByVeracodeOrgId(veracodeOrganizationId, veracodeUserId);
         return res.status(HttpStatusCode.Ok).send(response);
     } catch (error) {
-        logger.error(`Failed to retrieve hostnames for veracodeOrganizationId: ${veracodeOrganizationId}. Error: ${error.stack || error.message || error}`, error);
+        logger.error(`Failed to retrieve hostnames for veracodeOrganizationId: ${veracodeOrganizationId}. Error: ${error.stack || error.message || error}`);
         return res.status(HttpStatusCode.Ok).json({
             status: HttpStatusCode.InternalServerError,
             message: "Internal server error while retrieving hostname data.",
@@ -411,7 +411,7 @@ expressApp.post('/api/v1/setupApp', validatePrincipal, async (req, res) => {
     return res.status(HttpStatusCode.Ok).json({
         status: HttpStatusCode.Created
     });
-})
+});
 
 expressApp.post('/api/v1/fetchAppDetailsByAuthCode', validatePrincipal, async (req, res) => {
     try {
@@ -434,7 +434,7 @@ expressApp.post('/api/v1/fetchAppDetailsByAuthCode', validatePrincipal, async (r
     }
 });
 
-expressApp.put("/api/v1/updateCredentials", validatePrincipal, async(req,res)=>{
+expressApp.put("/api/v1/updateCredentials", validatePrincipal, async (req,res)=>{
     const requestBody = req.body;
     logger.info(`Initiating process to update the credential for ${requestBody.hostName} host.`);
 
@@ -591,7 +591,7 @@ expressApp.post('/api/v1/linkMarketplaceOrganizations', validatePrincipal, async
         return res.status(HttpStatusCode.Ok).send(response);
     } catch (error) {
         const errorMessage = error instanceof Error ? error.message : 'Unknown error';
-        logger.error(`[linkMarketplaceOrganizations] Unexpected error in API. Error: ${errorMessage}, veracodeOrgId: ${veracodeOrganizationId}, veracodeUserId: ${veracodeUserId}`, error);
+        logger.error(`[linkMarketplaceOrganizations] Unexpected error in API. Error: ${errorMessage}, veracodeOrgId: ${veracodeOrganizationId}, veracodeUserId: ${veracodeUserId}`);
         return res.status(HttpStatusCode.Ok).send({
             status: HttpStatusCode.InternalServerError,
             message: 'Unexpected error while linking marketplace organizations',
@@ -615,7 +615,7 @@ expressApp.post('/api/v1/uninstallOrganizations', validatePrincipal, async (req,
         res.status(HttpStatusCode.Ok).send(response);
     } catch (error) {
         const errorMessage = error instanceof Error ? error.message : String(error);
-        logger.error(`Failed to uninstall organization. Error: ${errorMessage}, veracodeOrgId: ${veracodeOrganizationId}, veracodeUserId: ${veracodeUserId}`, error);
+        logger.error(`Failed to uninstall organization. Error: ${errorMessage}, veracodeOrgId: ${veracodeOrganizationId}, veracodeUserId: ${veracodeUserId}`);
         return res.status(HttpStatusCode.Ok).json({
             status: HttpStatusCode.InternalServerError,
             message: "Internal server error while uninstalling organization.",
@@ -697,6 +697,6 @@ expressApp.listen(appConfig().appPort, () => {
         logger.info(`System locale: ${process.env.LANG || process.env.LANGUAGE || process.env.LC_ALL || process.env.LC_MESSAGES || 'Not set'}`);
         logger.info(`Logging level set to ${appConfig().logLevel}`);
     }
-);
+));
 
 module.exports = expressApp;

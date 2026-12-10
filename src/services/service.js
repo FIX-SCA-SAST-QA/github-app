@@ -41,10 +41,10 @@ const getJwtTokenAndConfig = async (hostName) => {
         const config = await getConfigByHost(hostName);
 
         if (!config || !config?.probotapp?.appId || !config?.probotapp?.privateKey) {
-            logger.error(`Missing or invalid ${config?.probotapp?.slug} app config for hostName: ${hostName}`);
+            logger.error(`Missing or invalid ${JSON.stringify(config?.probotapp?.slug)} app config for hostName: ${JSON.stringify(hostName)}`);
             responseData.error = {
                 status: HttpStatusCode.NotFound,
-                message: `Invalid or missing app config for ${hostName}`
+                message: `Invalid or missing app config for ${JSON.stringify(hostName)}`
             };
             return responseData;
         }
@@ -53,30 +53,30 @@ const getJwtTokenAndConfig = async (hostName) => {
         const jwtToken = getJwtTokenByConfig(probotappConfig.appId, probotappConfig.privateKey);
 
         if (!jwtToken) {
-            logger.error(`Failed to generate JWT token for ${config?.probotapp?.slug} app of hostName: ${hostName}`);
+            logger.error(`Failed to generate JWT token for ${JSON.stringify(config?.probotapp?.slug)} app of hostName: ${JSON.stringify(hostName)}`);
             responseData.error = {
                 status: HttpStatusCode.InternalServerError,
-                message: "JWT token generation failed."
+                message: JSON.stringify("JWT token generation failed.")
             };
             return responseData;
         }
 
         responseData.jwtToken = jwtToken;
         responseData.config = config;
-        logger.info(`JWT token and config successfully retrieved for hostName: ${hostName}`);
+        logger.info(`JWT token and config successfully retrieved for hostName: ${JSON.stringify(hostName)}`);
     } catch (error) {
-        logger.error(`Error generating JWT token for hostName ${hostName}: ${error.stack || error.message || error}`);
+        logger.error(`Error generating JWT token for hostName ${JSON.stringify(hostName)}: ${JSON.stringify(error.stack || error.message || error)}`);
         responseData.error = {
             status: HttpStatusCode.InternalServerError,
-            message: "Error generating JWT token",
-            error: error instanceof Error ? error.message : String(error)
+            message: JSON.stringify("Error generating JWT token"),
+            error: JSON.stringify(error instanceof Error ? error.message : String(error))
         };
     }
     return responseData;
 };
 
 const appExist = async (hostName) => {
-    logger.info(`Initiating process to verify app exist or not for  ${hostName} hostName.`);
+    logger.info(`Initiating process to verify app exist or not for  ${JSON.stringify(hostName)} hostName.`);
     try {
         const { jwtToken, config, error } = await getJwtTokenAndConfig(hostName);
 
@@ -90,11 +90,11 @@ const appExist = async (hostName) => {
             await cleanUpDetailsFromDatabase(config?.id, hostName);
         return probotAppExistData;
     } catch (error) {
-        logger.error(`Unexpected error during app existence check for ${hostName}: ${error.stack || error.message || error}`);
+        logger.error(`Unexpected error during app existence check for ${JSON.stringify(hostName)}: ${JSON.stringify(error.stack || error.message || error)}`);
         return {
             status: 500,
-            message: "Processing error during app existence check",
-            error: error instanceof Error ? error.message : String(error)
+            message: JSON.stringify("Processing error during app existence check"),
+            error: JSON.stringify(error instanceof Error ? error.message : String(error))
         };
     }
 };
@@ -102,7 +102,7 @@ const appExist = async (hostName) => {
 const cleanUpDetailsFromDatabase = async (hostId, hostName) => {
     const dataToUpdate = { status: Status.Deleted };
     const number = probotConfigCache.del(hostName);
-    number === 1 ? logger.info(`Clear the cache for ${hostName} host`) : logger.warn(`No data found for ${hostName} host in the cache`)
+    number === 1 ? logger.info(`Clear the cache for ${JSON.stringify(hostName)} host`) : logger.warn(`No data found for ${JSON.stringify(hostName)} host in the cache`)
 
     const dbOperations = [
         {
@@ -132,16 +132,16 @@ const cleanUpDetailsFromDatabase = async (hostId, hostName) => {
         if (result.status === "rejected") {
             const error = result.reason;
             logger.error(
-                `Unexpected error during cleaning the ${label} related to ${hostName} host: ${error.stack || error.message || error}`
+                `Unexpected error during cleaning the ${JSON.stringify(label)} related to ${JSON.stringify(hostName)} host: ${JSON.stringify(error.stack || error.message || error)}`
             );
         } else {
-            logger.info(`Successfully cleaned ${label} for host: ${hostName}`);
+            logger.info(`Successfully cleaned ${JSON.stringify(label)} for host: ${JSON.stringify(hostName)}`);
         }
     });
 }
 
 const validateVeracodeCredentials = async (hostName, veracodeApiId, veracodeApiKey, region) => {
-    logger.info(`Starting validation of Veracode credentials for hostName: ${hostName}`);
+    logger.info(`Starting validation of Veracode credentials for hostName: ${JSON.stringify(hostName)}`);
     const {selfUserUri, veracodeEuBaseUri, veracodeUsBaseUri, veracodeComBaseUri} = appConfig();
     const scaAgentUrlMap = {
         [Region.EU]: veracodeEuBaseUri,
@@ -149,12 +149,12 @@ const validateVeracodeCredentials = async (hostName, veracodeApiId, veracodeApiK
         [Region.COM]: veracodeComBaseUri
     };
     const response = await validateCredentials(hostName, veracodeApiId, veracodeApiKey, scaAgentUrlMap[region], selfUserUri);
-    logger.debug(`Validation response for the hostName ${hostName}: ${JSON.stringify(response)}`);
+    logger.debug(`Validation response for the hostName ${JSON.stringify(hostName)}: ${JSON.stringify(response)}`);
 
     if (response?.status === 401) {
         return {
             status: response?.status,
-            message: `Veracode credentials are not valid for organization`
+            message: JSON.stringify(`Veracode credentials are not valid for organization`)
         };
     }
     if (response.status === 200) {
@@ -162,24 +162,24 @@ const validateVeracodeCredentials = async (hostName, veracodeApiId, veracodeApiK
         const currentDate = new Date();
 
         if (expirationDate && expirationDate < currentDate) {
-            logger.warn(`The Veracode credentials for host ${hostName} expired on ${expirationDate}.`);
+            logger.warn(`The Veracode credentials for host ${JSON.stringify(hostName)} expired on ${JSON.stringify(expirationDate)}.`);
             return {
                 status: 401,
-                message: `Veracode credentials are expired`
+                message: JSON.stringify(`Veracode credentials are expired`)
             };
         }
 
         return {
             status: response?.status,
-            message: `Veracode credentials are valid`
+            message: JSON.stringify(`Veracode credentials are valid`)
         };
     }
 
-    logger.warn(`Unexpected response from Veracode API while validating veracode credentials for the hostName ${hostName} : ${JSON.stringify(response?.error)}`);
+    logger.warn(`Unexpected response from Veracode API while validating veracode credentials for the hostName ${JSON.stringify(hostName)} : ${JSON.stringify(response?.error)}`);
     return {
         status: response?.status,
-        message: `Unexpected response from Veracode API while validating veracode credentials.`,
-        error: response?.error
+        message: JSON.stringify(`Unexpected response from Veracode API while validating veracode credentials.`),
+        error: JSON.stringify(response?.error)
     };
 }
 
@@ -216,15 +216,15 @@ const storeCredentials = async (reqObject) => {
         await insertSecretData(secretData);
         return {
             status: HttpStatusCode.Ok,
-            message: `All credentials and tokens have been successfully saved for host ${hostName}.`,
+            message: `All credentials and tokens have been successfully saved for host ${JSON.stringify(hostName)}.`,
         };
     } catch (error) {
-        const errorMessage = `An error occurred while saving credentials for hostName ${hostName}`;
-        logger.error(`${errorMessage}, ${error.stack || error.message || error}`);
+        const errorMessage = `An error occurred while saving credentials for hostName ${JSON.stringify(hostName)}`;
+        logger.error(`${JSON.stringify(errorMessage)}, ${JSON.stringify(error.stack || error.message || error)}`);
         return {
             status: 500,
-            message: error.message ?? errorMessage,
-            error: error instanceof Error ? error.message : String(error)
+            message: JSON.stringify(error.message ?? errorMessage),
+            error: JSON.stringify(error instanceof Error ? error.message : String(error))
         };
     }
 }
@@ -233,7 +233,7 @@ const setupOrganizationForScan = async (organizationData) => {
     const {name: organizationName, hostName} = organizationData;
     const workflowRepo = appConfig().defaultOrganisationRepositoryName;
     try {
-        logger.info(`Starting installation process for organization ${organizationName} on host ${hostName}.`);
+        logger.info(`Starting installation process for organization ${JSON.stringify(organizationName)} on host ${JSON.stringify(hostName)}.`);
 
         // Step 1: Insert or update the organization entry in the database
         const insertRes = await insetOrganizationDetail(organizationData);
@@ -245,12 +245,12 @@ const setupOrganizationForScan = async (organizationData) => {
         // Step 2: Fetch secrets from database using host name
         const secretsRes = await fetchSecretDetailByHostName(hostName, organizationData.organizationId);
         if (!secretsRes.data)
-            return await prepareResponse(organizationData, HttpStatusCode.NotFound, secretsRes.message, secretsRes.error, AppStatus.Failed);
+            return await prepareResponse(organizationData, HttpStatusCode.NotFound, JSON.stringify(secretsRes.message), JSON.stringify(secretsRes.error), AppStatus.Failed);
 
         // Step 3: Create Veracode workflow repository under the organization
         const createRepoResponse = await createVeracodeRepo(hostName, secretsRes.data?.accessToken, organizationName, workflowRepo);
         if (!(createRepoResponse.status === HttpStatusCode.Created || createRepoResponse.status === HttpStatusCode.UnprocessableEntity))
-            return await prepareResponse(organizationData, createRepoResponse.status, createRepoResponse.message, createRepoResponse.error, AppStatus.Failed);
+            return await prepareResponse(organizationData, createRepoResponse.status, JSON.stringify(createRepoResponse.message), JSON.stringify(createRepoResponse.error), AppStatus.Failed);
         if (createRepoResponse.status === HttpStatusCode.Created)
             organizationData.veracodeWorkflowRepoId = createRepoResponse?.data?.id;
         if (createRepoResponse.status === HttpStatusCode.UnprocessableEntity) {
@@ -267,23 +267,23 @@ const setupOrganizationForScan = async (organizationData) => {
 
         // Handle import repo failure
         if (!importVeracodeResponse.success) {
-            return await prepareResponse(organizationData, HttpStatusCode.InternalServerError, importVeracodeResponse.message, importVeracodeResponse.error, AppStatus.Failed);
+            return await prepareResponse(organizationData, HttpStatusCode.InternalServerError, JSON.stringify(importVeracodeResponse.message), JSON.stringify(importVeracodeResponse.error), AppStatus.Failed);
         }
 
         // Handle secret failure
         if (!setSecretRes.success) {
-            return await prepareResponse(organizationData, setSecretRes.status, setSecretRes.message, setSecretRes.error, AppStatus.Failed);
+            return await prepareResponse(organizationData, setSecretRes.status, JSON.stringify(setSecretRes.message), JSON.stringify(setSecretRes.error), AppStatus.Failed);
         }
 
         const {organizationId, installationId, veracodeOrganizationId, veracodeUserId} = organizationData;
         const scmProvider = hostName === appConfig().github_hostName ? ScmProvider.githubCloud : ScmProvider.githubGhes;
         syncInstallationManager(organizationName, organizationId, installationId, veracodeOrganizationId, veracodeUserId, scmProvider);
         organizationData.linkStatus = LinkStatus.Linked;
-        logger.info(`Installation completed successfully for organization ${organizationName} on host ${hostName}.`);
-        return await prepareResponse(organizationData, setSecretRes.status, null, setSecretRes.message, AppStatus.Installed);
+        logger.info(`Installation completed successfully for organization ${JSON.stringify(organizationName)} on host ${JSON.stringify(hostName)}.`);
+        return await prepareResponse(organizationData, setSecretRes.status, null, JSON.stringify(setSecretRes.message), AppStatus.Installed);
     } catch (error) {
-        logger.error(`Error while setting up organization ${organizationData?.name} on host ${hostName}:`, error);
-        return await prepareResponse(organizationData, HttpStatusCode.InternalServerError, `Error while processing to import veracode repo and set secrete.`, `Error while processing to import veracode repo and set secrete for ${hostName} hostName.`, AppStatus.Failed);
+        logger.error(`Error while setting up organization ${JSON.stringify(organizationData?.name)} on host ${JSON.stringify(hostName)}:`, JSON.stringify(error));
+        return await prepareResponse(organizationData, HttpStatusCode.InternalServerError, JSON.stringify(`Error while processing to import veracode repo and set secrete.`), JSON.stringify(`Error while processing to import veracode repo and set secrete for ${JSON.stringify(hostName)} hostName.`), AppStatus.Failed);
     }
 };
 
@@ -291,11 +291,11 @@ const fetchSecretDetailByHostName = async (hostName, organizationId) => {
     const responseData = {};
     try {
         responseData.data = await fetchSecretsByHostName(hostName, organizationId);
-        responseData.message = responseData.data ?? 'Secret not found.';
+        responseData.message = JSON.stringify(responseData.data ?? 'Secret not found.');
     } catch (error) {
-        logger.error(`Error while retrieving secret details for the ${hostName} hostName : ${error.stack || error}`);
-        responseData.message = responseData.data ?? 'Error while retrieving secret details.';
-        responseData.error = responseData.data ?? `Error while retrieving secret details : ${error}.`;
+        logger.error(`Error while retrieving secret details for the ${JSON.stringify(hostName)} hostName : ${JSON.stringify(error.stack || error)}`);
+        responseData.message = JSON.stringify(responseData.data ?? 'Error while retrieving secret details.');
+        responseData.error = JSON.stringify(responseData.data ?? `Error while retrieving secret details : ${JSON.stringify(error)}.`);
     }
     return responseData;
 }
@@ -305,9 +305,9 @@ const insetOrganizationDetail = async (organizationData) => {
     try {
         responseData.data = await upsertOrganization(organizationData);
     } catch (error) {
-        logger.error(`Error while inserting ${organizationData.name} organization details for the ${organizationData.hostName} hostName : ${error.stack || error}`);
-        responseData.message = responseData.data ?? 'Error while inserting organization details.';
-        responseData.error = responseData.data ?? `Error while inserting organization details : ${error}.`;
+        logger.error(`Error while inserting ${JSON.stringify(organizationData.name)} organization details for the ${JSON.stringify(organizationData.hostName)} hostName : ${JSON.stringify(error.stack || error)}`);
+        responseData.message = JSON.stringify(responseData.data ?? 'Error while inserting organization details.');
+        responseData.error = JSON.stringify(responseData.data ?? `Error while inserting organization details : ${JSON.stringify(error)}.`);
     }
     return responseData;
 }
@@ -355,8 +355,8 @@ const setSecretToOrganization = async (hostName, accessToken, organizationName, 
                 return {success: true, name};
 
             } catch (error) {
-                logger.error(`Error while create/update secrete to ${organizationName} for ${hostName} hostName. : ${error.stack || error}`)
-                return {success: false, name, error: error.message || `Unhandled error setting secret "${name}"`};
+                logger.error(`Error while create/update secrete to ${JSON.stringify(organizationName)} for ${JSON.stringify(hostName)} hostName. : ${JSON.stringify(error.stack || error)}`)
+                return {success: false, name, error: JSON.stringify(error.message || `Unhandled error setting secret "${JSON.stringify(name)}"`)};
             }
         })
     );
@@ -366,19 +366,19 @@ const setSecretToOrganization = async (hostName, accessToken, organizationName, 
         .map(result => result.value.name);
 
     if (failedSecretNames.length > 0) {
-        const errorMessage = `${failedSecretNames.join(', ')} failed to add.`;
+        const errorMessage = `${JSON.stringify(failedSecretNames.join(', '))} failed to add.`;
 
         return {
             status: HttpStatusCode.InternalServerError,
             success: false,
-            message: errorMessage
+            message: JSON.stringify(errorMessage)
         };
     }
 
     return {
         status: HttpStatusCode.Ok,
         success: true,
-        message: 'All secrets added successfully.'
+        message: JSON.stringify('All secrets added successfully.')
     };
 };
 
@@ -389,8 +389,8 @@ const prepareResponse = async (organizationData, status, message, error, appStat
     return {
         status: status,
         data: null,
-        message: message,
-        error: error
+        message: JSON.stringify(message),
+        error: JSON.stringify(error)
     };
 }
 
@@ -403,8 +403,8 @@ const prepareUpdateResponse = async (organizationData, status, message, error, a
         appStatus: appStatus === AppStatus.Installed ? AppStatus.Updated : appStatus,
         name: organizationData.name,
         status: status,
-        reason: message,
-        error,
+        reason: JSON.stringify(message),
+        error: JSON.stringify(error),
         secrets: formattedResults
     };
 }
@@ -417,11 +417,11 @@ const getHostByVeracodeOrgId = async (veracodeOrganizationId, veracodeUserId) =>
             data: hosts
         };
     } catch (error) {
-        logger.error(`Error retrieving hosts for Veracode Organization ID: ${veracodeOrganizationId} — ${error.stack || error.message || error}`);
+        logger.error(`Error retrieving hosts for Veracode Organization ID: ${JSON.stringify(veracodeOrganizationId)} — ${JSON.stringify(error.stack || error.message || error)}`);
         return {
             status: HttpStatusCode.InternalServerError,
-            message: 'Failed to retrieve host details due to an unexpected error.',
-            error: error instanceof Error ? error.message : String(error),
+            message: JSON.stringify('Failed to retrieve host details due to an unexpected error.'),
+            error: JSON.stringify(error instanceof Error ? error.message : String(error)),
             data: []
         };
     }
@@ -449,12 +449,12 @@ const fetchAllOrganizations = async (hostName, userPat) => {
     }
 
     response.data = allOrganizations
-    logger.info(`Fetched ${allOrganizations?.length} organizations for ${hostName} host.`);
+    logger.info(`Fetched ${JSON.stringify(allOrganizations?.length)} organizations for ${JSON.stringify(hostName)} host.`);
     return response;
 }
 
 const getOrganizations = async (hostName, userPat, page, limit, veracodeOrganizationId, veracodeUserId) => {
-    logger.info(`Executing process to get organization/s for hostName : ${hostName}`);
+    logger.info(`Executing process to get organization/s for hostName : ${JSON.stringify(hostName)}`);
 
     if(!userPat) {
         const encryptedSecretData = await fetchSecret(hostName, veracodeOrganizationId);
@@ -470,13 +470,13 @@ const getOrganizations = async (hostName, userPat, page, limit, veracodeOrganiza
         probotAppDetail = await fetchProbotAppDetailsByHostName(hostName);
     } catch (error) {
         const message = error instanceof Error ? error.message : String(error);
-        logger.error(`Error while fetching probot app details for the  ${hostName}: ${message} : ${error.stack || error.message || error}`);
+        logger.error(`Error while fetching probot app details for the  ${JSON.stringify(hostName)}: ${JSON.stringify(message)} : ${JSON.stringify(error.stack || error.message || error)}`);
 
         return {
             status: HttpStatusCode.InternalServerError,
-            message: `Error while fetching app details for ${hostName} hostname`,
+            message: `Error while fetching app details for ${JSON.stringify(hostName)} hostname`,
             data: [],
-            error: message,
+            error: JSON.stringify(message),
         };
     }
 
@@ -490,13 +490,13 @@ const getOrganizations = async (hostName, userPat, page, limit, veracodeOrganiza
         };
     } catch (error) {
         const message = error instanceof Error ? error.message : String(error);
-        logger.error(`Failed to fetch organization for the host ${hostName}: ${message} : ${error.stack || error.message || error}`);
+        logger.error(`Failed to fetch organization for the host ${JSON.stringify(hostName)}: ${JSON.stringify(message)} : ${JSON.stringify(error.stack || error.message || error)}`);
 
         return {
             status: HttpStatusCode.InternalServerError,
-            message: `Error while fetching organizations for ${hostName} hostname`,
+            message: `Error while fetching organizations for ${JSON.stringify(hostName)} hostname`,
             data: [],
-            error: message,
+            error: JSON.stringify(message),
         };
     }
 };
@@ -506,13 +506,13 @@ const getStatusByOrganizationIds = async (hostName, veracodeOrganizationId, vera
     try {
         probotAppDetail = await fetchProbotAppDetailsByHostName(hostName);
     } catch (error) {
-        logger.error(`Error while fetching probot app details for the  ${hostName} : ${error.stack || error.message || error}`);
+        logger.error(`Error while fetching probot app details for the  ${JSON.stringify(hostName)} : ${JSON.stringify(error.stack || error.message || error)}`);
 
         return {
             status: HttpStatusCode.InternalServerError,
-            message: `Error while fetching app details for ${hostName} hostname`,
+            message: `Error while fetching app details for ${JSON.stringify(hostName)} hostname`,
             data: [],
-            error: error instanceof Error ? error.message : String(error),
+            error: JSON.stringify(error instanceof Error ? error.message : String(error)),
         };
     }
 
@@ -533,12 +533,12 @@ const getStatusByOrganizationIds = async (hostName, veracodeOrganizationId, vera
             data: installedOrganizations
         };
     } catch (error) {
-        logger.error(`Failed to fetch organization for the host ${hostName} by ${organizationIds} organizationIds: ${error.stack || error.message || error}`);
+        logger.error(`Failed to fetch organization for the host ${JSON.stringify(hostName)} by ${JSON.stringify(organizationIds)} organizationIds: ${JSON.stringify(error.stack || error.message || error)}`);
         return {
             status: HttpStatusCode.InternalServerError,
-            message: `Error while fetching organizations for ${hostName} hostname`,
+            message: `Error while fetching organizations for ${JSON.stringify(hostName)} hostname`,
             data: [],
-            error: error instanceof Error ? error.message : String(error),
+            error: JSON.stringify(error instanceof Error ? error.message : String(error)),
         };
     }
 };
@@ -564,7 +564,7 @@ const configAppForHost = async (data) => {
 
     return {
         status: HttpStatusCode.Ok,
-        message: `Probot app setup for ${data.hostName} completed successfully.`,
+        message: `Probot app setup for ${JSON.stringify(data.hostName)} completed successfully.`,
     };
 };
 
@@ -597,7 +597,7 @@ const addScanDetails = async (data) => {
         logger.info(`GitHub Lite Analytics - ${JSON.stringify(scanData)}`);
         return handleInsert(scanData, ["scan_type", "repository_name", "organization_name"], upsertScans, "Scans");
     } catch (error) {
-        logger.error(`Error inside addScanDetails function, error - ${error}`);
+        logger.error(`Error inside addScanDetails function, error - ${JSON.stringify(error)}`);
     }
 };
 
@@ -606,7 +606,7 @@ const validateFields = (data, requiredFields) => {
         if (!data?.[field]) {
             return {
                 status: 400,
-                message: `Missing required parameter: ${field}`,
+                message: `Missing required parameter: ${JSON.stringify(field)}`,
             };
         }
     }
@@ -625,10 +625,10 @@ const handleInsert = async (data, requiredFields, insertFunction, entityName) =>
         };
     } catch (error) {
         const message = error instanceof Error ? error.message : String(error);
-        logger.error(`Failed to insert ${entityName} details for ${message} : ${error?.stack || error}`);
+        logger.error(`Failed to insert ${JSON.stringify(entityName)} details for ${JSON.stringify(message)} : ${JSON.stringify(error?.stack || error)}`);
         return {
             status: HttpStatusCode.InternalServerError,
-            error: message,
+            error: JSON.stringify(message),
         };
     }
 };
@@ -636,7 +636,7 @@ const handleInsert = async (data, requiredFields, insertFunction, entityName) =>
 async function getConfigByHost(hostName) {
     try {
         if (!hostName || typeof hostName !== 'string') {
-            logger.error(`Invalid hostName provided: ${hostName}`);
+            logger.error(`Invalid hostName provided: ${JSON.stringify(hostName)}`);
             return null;
         }
 
@@ -647,23 +647,23 @@ async function getConfigByHost(hostName) {
 
         let config = probotConfigCache.get(hostName);
         if (config) {
-            logger.debug(`Cache hit for host: ${hostName}`);
+            logger.debug(`Cache hit for host: ${JSON.stringify(hostName)}`);
             return config;
         }
 
-        logger.info(`Cache miss for host ${hostName}, fetching from DB.`);
+        logger.info(`Cache miss for host ${JSON.stringify(hostName)}, fetching from DB.`);
         config = await fetchProbotAppDetailsByHostName(hostName);
         if (!config) {
-            logger.error(`No config found in DB for host: ${hostName}`);
+            logger.error(`No config found in DB for host: ${JSON.stringify(hostName)}`);
             return null;
         }
         if(config?.probotapp && config?.probotapp?.status === Status.Active)
             probotConfigCache.set(hostName, config);
-        logger.debug(`Config for host ${hostName} cached successfully`);
+        logger.debug(`Config for host ${JSON.stringify(hostName)} cached successfully`);
 
         return config;
     } catch (error) {
-        logger.error(`Failed to get config for host: ${hostName} :  ${error.stack || error.message || error}`);
+        logger.error(`Failed to get config for host: ${JSON.stringify(hostName)} :  ${JSON.stringify(error.stack || error.message || error)}`);
         return null;
     }
 }
@@ -675,10 +675,10 @@ async function fetchAppDetailsByAuthCode(hostName, code, state, veracodeOrganiza
 
         const probotConfigDetails = await fetchProbotAppDetailsByHostName(hostName);
         if (probotConfigDetails?.probotapp && probotConfigDetails?.probotapp?.status === Status.Active) {
-            logger.info(`Probot app already exist for ${hostName}.`);
+            logger.info(`Probot app already exist for ${JSON.stringify(hostName)}.`);
             return {
                 status: HttpStatusCode.Ok,
-                message: `Probot app already exist for ${hostName}.`
+                message: `Probot app already exist for ${JSON.stringify(hostName)}.`
             }
         }
         const response = await fetchAppDetails(hostName, code, secretData?.accessToken);
@@ -695,10 +695,10 @@ async function fetchAppDetailsByAuthCode(hostName, code, state, veracodeOrganiza
         return response;
 
     } catch (error) {
-        logger.error(`Failed to fetch app details using auth code: ${error.stack || error.message || error}`);
+        logger.error(`Failed to fetch app details using auth code: ${JSON.stringify(error.stack || error.message || error)}`);
         return {
             status: HttpStatusCode.InternalServerError,
-            error: error.message || `Unhandled error fetching app details`,
+            error: JSON.stringify(error.message || `Unhandled error fetching app details`),
         };
     }
 }
@@ -721,13 +721,13 @@ const updateOrganizationsCredentials = async (reqBody, veracodeOrganizationId, v
         if (!organizations?.length) {
             const message = hostName === appConfig().github_hostName
                 ? `Organizations parameter is missing in the request object`
-                : `No organizations found for host: ${hostName}`;
+                : `No organizations found for host: ${JSON.stringify(hostName)}`;
 
-            logger.error(message);
+            logger.error(JSON.stringify(message));
 
             return {
                 status: 404,
-                message,
+                message: JSON.stringify(message),
                 data: []
             };
         }
@@ -786,7 +786,7 @@ const updateOrganizationsCredentials = async (reqBody, veracodeOrganizationId, v
                             if (typeof encryptedValue !== 'string' || !encryptedValue.trim()) {
                                 return {
                                     success: false,
-                                    error: `Failed to encrypt secret "${name}" — invalid result`
+                                    error: `Failed to encrypt secret "${JSON.stringify(name)}" — invalid result`
                                 };
                             }
 
@@ -796,7 +796,7 @@ const updateOrganizationsCredentials = async (reqBody, veracodeOrganizationId, v
                                     name,
                                     status: secretResponse.status,
                                     success: false,
-                                    errorMessage: secretResponse.message || `Failed to add secret "${name}"`
+                                    errorMessage: JSON.stringify(secretResponse.message || `Failed to add secret "${JSON.stringify(name)}"`)
                                 };
                             }
 
@@ -804,14 +804,14 @@ const updateOrganizationsCredentials = async (reqBody, veracodeOrganizationId, v
                                 name,
                                 status: secretResponse.status,
                                 success: true,
-                                message: `Secret ${name} updated successfully`
+                                message: `Secret ${JSON.stringify(name)} updated successfully`
                             };
                         } catch (err) {
                             return {
                                 name,
                                 status: 500,
                                 success: false,
-                                errorMessage: `Unexpected error updating ${name}: ${err.message}`
+                                errorMessage: `Unexpected error updating ${JSON.stringify(name)}: ${JSON.stringify(err.message)}`
                             };
                         }
                     })
@@ -822,7 +822,7 @@ const updateOrganizationsCredentials = async (reqBody, veracodeOrganizationId, v
                         name: '',
                         status: 500,
                         success: false,
-                        errorMessage: res.reason?.message || 'Unhandled error'
+                        errorMessage: JSON.stringify(res.reason?.message || 'Unhandled error')
                     }
                 );
 
@@ -839,7 +839,7 @@ const updateOrganizationsCredentials = async (reqBody, veracodeOrganizationId, v
             org.status === 'fulfilled' ? org.value : {
                 name: 'Unknown',
                 status: 500,
-                message: 'Unhandled organization processing error',
+                message: JSON.stringify('Unhandled organization processing error'),
                 secrets: []
             }
         );
@@ -851,8 +851,8 @@ const updateOrganizationsCredentials = async (reqBody, veracodeOrganizationId, v
 
         const overallStatus = isPartialFailure ? 400 : 200;
         const overallMessage = isPartialFailure
-            ? 'Update process failed for some of the organizations'
-            : 'Update process completed successfully';
+            ? JSON.stringify('Update process failed for some of the organizations')
+            : JSON.stringify('Update process completed successfully');
 
         return {
             status: overallStatus,
@@ -862,12 +862,12 @@ const updateOrganizationsCredentials = async (reqBody, veracodeOrganizationId, v
 
     } catch (error) {
         const message = error instanceof Error ? error.message : String(error);
-        logger.error(`Error retrieving hosts for Veracode Organization ID: ${hostName} — ${message} : ${error.stack || error.message || error}`);
+        logger.error(`Error retrieving hosts for Veracode Organization ID: ${JSON.stringify(hostName)} — ${JSON.stringify(message)} : ${JSON.stringify(error.stack || error.message || error)}`);
 
         return {
             status: HttpStatusCode.InternalServerError,
-            message: 'Unexpected error occurred. Failed to retrieve host details',
-            error: message,
+            message: JSON.stringify('Unexpected error occurred. Failed to retrieve host details'),
+            error: JSON.stringify(message),
             data: []
         };
     }
@@ -878,11 +878,11 @@ const executeScheduledSecretsRemoval = async () => {
     try {
         let result = await removeSecretsByUpdatedDate(appConfig().removalTime);
         if (result.success) {
-            logger.info(`Scheduled secrets removal job completed successfully. Deleted count: ${result.deletedCount}`);
+            logger.info(`Scheduled secrets removal job completed successfully. Deleted count: ${JSON.stringify(result.deletedCount)}`);
         }
     } catch (error) {
         const message = error instanceof Error ? error.message : String(error);
-        logger.error(`Error in scheduled secrets removal job: ${message}`);
+        logger.error(`Error in scheduled secrets removal job: ${JSON.stringify(message)}`);
     }
 };
 
@@ -892,7 +892,7 @@ const fetchAllUserOrganizations = async (hostName, userPat, veracodeOrganization
     let allOrganizations = [];
     let hasNextPage = true;
 
-    logger.info(`Starting to fetch user organizations for hostName: ${hostName}, veracodeOrganizationId: ${veracodeOrganizationId}, veracodeUserId: ${veracodeUserId}`);
+    logger.info(`Starting to fetch user organizations for hostName: ${JSON.stringify(hostName)}, veracodeOrganizationId: ${JSON.stringify(veracodeOrganizationId)}, veracodeUserId: ${JSON.stringify(veracodeUserId)}`);
 
     const response = {
         status: HttpStatusCode.Ok,
@@ -909,13 +909,13 @@ const fetchAllUserOrganizations = async (hostName, userPat, veracodeOrganization
         else hasNextPage = false;
     }
     response.data = allOrganizations
-    logger.info(`Fetched ${allOrganizations?.length} organizations for hostName: ${hostName}, veracodeOrganizationId: ${veracodeOrganizationId}, veracodeUserId: ${veracodeUserId}.`);
+    logger.info(`Fetched ${JSON.stringify(allOrganizations?.length)} organizations for hostName: ${JSON.stringify(hostName)}, veracodeOrganizationId: ${JSON.stringify(veracodeOrganizationId)}, veracodeUserId: ${JSON.stringify(veracodeUserId)}.`);
     return response;
 }
 
 const checkAndInstallOrgApps = async (hostName, userPat, veracodeOrganizationId, veracodeUserId, appSlug, organizations) => {
    try {
-        logger.info(`${organizations.length} organizations not yet installed for hostName: ${hostName}, veracodeOrganizationId: ${veracodeOrganizationId}, veracodeUserId: ${veracodeUserId}`);
+        logger.info(`${JSON.stringify(organizations.length)} organizations not yet installed for hostName: ${JSON.stringify(hostName)}, veracodeOrganizationId: ${JSON.stringify(veracodeOrganizationId)}, veracodeUserId: ${JSON.stringify(veracodeUserId)}`);
 
         if (organizations.length === 0) {
             return {
@@ -937,7 +937,7 @@ const checkAndInstallOrgApps = async (hostName, userPat, veracodeOrganizationId,
 
         return orgWithInstallations;
     } catch (error) {
-        logger.error(`Error while checking and installing app for organizations on ${hostName} for veracodeOrganizationId: ${veracodeOrganizationId}, veracodeUserId: ${veracodeUserId}: ${error.message}`);
+        logger.error(`Error while checking and installing app for organizations on ${JSON.stringify(hostName)} for veracodeOrganizationId: ${JSON.stringify(veracodeOrganizationId)}, veracodeUserId: ${JSON.stringify(veracodeUserId)}: ${JSON.stringify(error.message)}`);
         throw error;
     }
 };
@@ -957,7 +957,7 @@ const fetchGithubOrganizations = async (hostName, userPat, veracodeOrganizationI
                     linked: linkedOrganizations,
                     notLinked: []
                 },
-                message: `Successfully retrieved installed organizations for ${hostName} hostname`,
+                message: `Successfully retrieved installed organizations for ${JSON.stringify(hostName)} hostname`,
             };
         }
 
@@ -966,7 +966,7 @@ const fetchGithubOrganizations = async (hostName, userPat, veracodeOrganizationI
         if ( allOrganizationsRes?.status !== HttpStatusCode.Ok) return allOrganizationsRes;
 
         const organizations = allOrganizationsRes?.data.filter(item => item.role === "admin").map(item => item.organization);
-        logger.info(`Found ${organizations.length} organizations for hostName: ${hostName}, veracodeOrganizationId: ${veracodeOrganizationId}, veracodeUserId: ${veracodeUserId}`);
+        logger.info(`Found ${JSON.stringify(organizations.length)} organizations for hostName: ${JSON.stringify(hostName)}, veracodeOrganizationId: ${JSON.stringify(veracodeOrganizationId)}, veracodeUserId: ${JSON.stringify(veracodeUserId)}`);
         const organizationIds = organizations.map(item => item.id);
         const installedOrganizationsFromDb = await fetchOrganizationsByAppStatusAndOrgIds(hostName, veracodeOrganizationId, veracodeUserId, AppStatus.Installed, organizationIds);
         const installedOrgNames = new Set(installedOrganizationsFromDb.map(org => org.organizationId));
@@ -992,53 +992,53 @@ const fetchGithubOrganizations = async (hostName, userPat, veracodeOrganizationI
                 linked: linkedOrganizations,
                 notLinked: notLinkedOrganizations
             },
-            message: `Successfully retrieved organizations for ${hostName} hostname`,
+            message: `Successfully retrieved organizations for ${JSON.stringify(hostName)} hostname`,
         };
     } catch (error) {
         const message = error instanceof Error ? error.message : String(error);
-        logger.error(`Failed to list organization for hostName: ${hostName}, veracodeOrganizationId: ${veracodeOrganizationId}, veracodeUserId: ${veracodeUserId}: ${message} : ${error.stack || error.message || error}`);
+        logger.error(`Failed to list organization for hostName: ${JSON.stringify(hostName)}, veracodeOrganizationId: ${JSON.stringify(veracodeOrganizationId)}, veracodeUserId: ${JSON.stringify(veracodeUserId)}: ${JSON.stringify(message)} : ${JSON.stringify(error.stack || error.message || error)}`);
 
         return {
             status: HttpStatusCode.InternalServerError,
-            message: `Error while fetching organizations for ${hostName} hostname`,
+            message: `Error while fetching organizations for ${JSON.stringify(hostName)} hostname`,
             data: { 
                 allOrganizations:[],
                 linked: [],
                 notLinked: []
             },
-            error: message,
+            error: JSON.stringify(message),
         };
     }
 };
 
 const uninstallOrganizations = async (hostName, organizations, token, veracodeOrganizationId, veracodeUserId) => {
-    logger.info(`[uninstallOrganizations] Processing uninstallation started for hostName: ${hostName}, veracodeOrganizationId: ${veracodeOrganizationId}, veracodeUserId: ${veracodeUserId}, organizationCount: ${organizations?.length || 0}`);
+    logger.info(`[uninstallOrganizations] Processing uninstallation started for hostName: ${JSON.stringify(hostName)}, veracodeOrganizationId: ${JSON.stringify(veracodeOrganizationId)}, veracodeUserId: ${JSON.stringify(veracodeUserId)}, organizationCount: ${JSON.stringify(organizations?.length || 0)}`);
     try {
         if (!organizations || !Array.isArray(organizations) || organizations.length === 0) {
-            logger.error(`[uninstallOrganizations] No organizations provided for deletion, hostName: ${hostName}, veracodeOrganizationId: ${veracodeOrganizationId}, veracodeUserId: ${veracodeUserId}`);
+            logger.error(`[uninstallOrganizations] No organizations provided for deletion, hostName: ${JSON.stringify(hostName)}, veracodeOrganizationId: ${JSON.stringify(veracodeOrganizationId)}, veracodeUserId: ${JSON.stringify(veracodeUserId)}`);
             return {
                 status: HttpStatusCode.BadRequest,
-                message: `No organizations provided for uninstall`
+                message: JSON.stringify(`No organizations provided for uninstall`)
             };
         }
 
         if (!token) {
-            logger.error(`[uninstallOrganizations] Token is missing for hostName: ${hostName}, veracodeOrganizationId: ${veracodeOrganizationId}, veracodeUserId: ${veracodeUserId}`);
+            logger.error(`[uninstallOrganizations] Token is missing for hostName: ${JSON.stringify(hostName)}, veracodeOrganizationId: ${JSON.stringify(veracodeOrganizationId)}, veracodeUserId: ${JSON.stringify(veracodeUserId)}`);
             return {
                 status: HttpStatusCode.Unauthorized,
-                message: `Token is required for uninstallation`
+                message: JSON.stringify(`Token is required for uninstallation`)
             };
         }
 
-        logger.info(`[uninstallOrganizations] Fetching JWT token for hostName: ${hostName}, veracodeOrganizationId: ${veracodeOrganizationId}, veracodeUserId: ${veracodeUserId}`);
+        logger.info(`[uninstallOrganizations] Fetching JWT token for hostName: ${JSON.stringify(hostName)}, veracodeOrganizationId: ${JSON.stringify(veracodeOrganizationId)}, veracodeUserId: ${JSON.stringify(veracodeUserId)}`);
         const { jwtToken, error } = await getJwtTokenAndConfig(hostName);
 
         if (error) {
-            logger.error(`[uninstallOrganizations] Failed to get JWT token for hostName: ${hostName}, veracodeOrganizationId: ${veracodeOrganizationId}, veracodeUserId: ${veracodeUserId}: ${error.message}`);
+            logger.error(`[uninstallOrganizations] Failed to get JWT token for hostName: ${JSON.stringify(hostName)}, veracodeOrganizationId: ${JSON.stringify(veracodeOrganizationId)}, veracodeUserId: ${JSON.stringify(veracodeUserId)}: ${JSON.stringify(error.message)}`);
             return error;
         }
 
-        logger.info(`[uninstallOrganizations] Starting to delete app installations for ${organizations.length} organization(s), hostName: ${hostName}, veracodeOrganizationId: ${veracodeOrganizationId}, veracodeUserId: ${veracodeUserId}`);
+        logger.info(`[uninstallOrganizations] Starting to delete app installations for ${JSON.stringify(organizations.length)} organization(s), hostName: ${JSON.stringify(hostName)}, veracodeOrganizationId: ${JSON.stringify(veracodeOrganizationId)}, veracodeUserId: ${JSON.stringify(veracodeUserId)}`);
 
         deleteOrganizationRepositories(hostName, token, organizations, veracodeOrganizationId, veracodeUserId, appConfig().defaultOrganisationRepositoryName);
 
@@ -1048,20 +1048,20 @@ const uninstallOrganizations = async (hostName, organizations, token, veracodeOr
                     const uninstallResponse = await uninstallApp(hostName, jwtToken, org.appInstallationId, veracodeOrganizationId, veracodeUserId);
 
                     if (uninstallResponse.status === HttpStatusCode.Ok) {
-                        logger.info(`[uninstallOrganizations] Successfully uninstalled app for organization ${org.name}, hostName: ${hostName}, veracodeOrganizationId: ${veracodeOrganizationId}, veracodeUserId: ${veracodeUserId}`);
+                        logger.info(`[uninstallOrganizations] Successfully uninstalled app for organization ${JSON.stringify(org.name)}, hostName: ${JSON.stringify(hostName)}, veracodeOrganizationId: ${JSON.stringify(veracodeOrganizationId)}, veracodeUserId: ${JSON.stringify(veracodeUserId)}`);
                         return org;
                     } else {
-                        logger.error(`[uninstallOrganizations] Failed to uninstall app for organization ${org.name}: ${uninstallResponse.message}, hostName: ${hostName}, veracodeOrganizationId: ${veracodeOrganizationId}, veracodeUserId: ${veracodeUserId}`);
+                        logger.error(`[uninstallOrganizations] Failed to uninstall app for organization ${JSON.stringify(org.name)}: ${JSON.stringify(uninstallResponse.message)}, hostName: ${JSON.stringify(hostName)}, veracodeOrganizationId: ${JSON.stringify(veracodeOrganizationId)}, veracodeUserId: ${JSON.stringify(veracodeUserId)}`);
                         return {
                             ...org,
-                            error: uninstallResponse.message
+                            error: JSON.stringify(uninstallResponse.message)
                         };
                     }
                 } catch (err) {
-                    logger.error(`[uninstallOrganizations] Error uninstalling app for organization ${org.name}: ${err.message}, hostName: ${hostName}, veracodeOrganizationId: ${veracodeOrganizationId}, veracodeUserId: ${veracodeUserId}`);
+                    logger.error(`[uninstallOrganizations] Error uninstalling app for organization ${JSON.stringify(org.name)}: ${JSON.stringify(err.message)}, hostName: ${JSON.stringify(hostName)}, veracodeOrganizationId: ${JSON.stringify(veracodeOrganizationId)}, veracodeUserId: ${JSON.stringify(veracodeUserId)}`);
                     return {
                         ...org,
-                        error: err instanceof Error ? err.message : String(err)
+                        error: JSON.stringify(err instanceof Error ? err.message : String(err))
                     };
                 }
             })
@@ -1080,7 +1080,7 @@ const uninstallOrganizations = async (hostName, organizations, token, veracodeOr
                 }
             } else {
                 const org = organizations[index];
-                logger.error(`[uninstallOrganizations] Failed to uninstall app for organization ${org.name}: ${result.reason?.message || 'Unknown error'}, hostName: ${hostName}, veracodeOrganizationId: ${veracodeOrganizationId}, veracodeUserId: ${veracodeUserId}`);
+                logger.error(`[uninstallOrganizations] Failed to uninstall app for organization ${JSON.stringify(org.name)}: ${JSON.stringify(result.reason?.message || 'Unknown error')}, hostName: ${JSON.stringify(hostName)}, veracodeOrganizationId: ${JSON.stringify(veracodeOrganizationId)}, veracodeUserId: ${JSON.stringify(veracodeUserId)}`);
                 failedOrganizations.push(org);
             }
         });
@@ -1088,11 +1088,11 @@ const uninstallOrganizations = async (hostName, organizations, token, veracodeOr
         const successCount = uninstalledOrganizations.length;
         const failureCount = failedOrganizations.length;
 
-        logger.info(`[uninstallOrganizations] App uninstallation completed. Success: ${successCount}, Failed: ${failureCount}, hostName: ${hostName}, veracodeOrganizationId: ${veracodeOrganizationId}, veracodeUserId: ${veracodeUserId}`);
+        logger.info(`[uninstallOrganizations] App uninstallation completed. Success: ${JSON.stringify(successCount)}, Failed: ${JSON.stringify(failureCount)}, hostName: ${JSON.stringify(hostName)}, veracodeOrganizationId: ${JSON.stringify(veracodeOrganizationId)}, veracodeUserId: ${JSON.stringify(veracodeUserId)}`);
 
         return {
             status: HttpStatusCode.Ok,
-            message: `Successfully uninstalled app for ${successCount} organization(s)${failureCount > 0 ? ` with ${failureCount} failure(s)` : ''}`,
+            message: `Successfully uninstalled app for ${JSON.stringify(successCount)} organization(s)${failureCount > 0 ? ` with ${JSON.stringify(failureCount)} failure(s)` : ''}`,
             data: {
                 successCount,
                 failureCount,
@@ -1102,10 +1102,10 @@ const uninstallOrganizations = async (hostName, organizations, token, veracodeOr
         };
     } catch (error) {
         const message = error instanceof Error ? error.message : String(error);
-        logger.error(`[uninstallOrganizations] Error while uninstalling organizations for hostName: ${hostName}, veracodeOrganizationId: ${veracodeOrganizationId}, veracodeUserId: ${veracodeUserId}: ${message} : ${error.stack || error.message || error}`);
+        logger.error(`[uninstallOrganizations] Error while uninstalling organizations for hostName: ${JSON.stringify(hostName)}, veracodeOrganizationId: ${JSON.stringify(veracodeOrganizationId)}, veracodeUserId: ${JSON.stringify(veracodeUserId)}: ${JSON.stringify(message)} : ${JSON.stringify(error.stack || error.message || error)}`);
         return {
             status: HttpStatusCode.InternalServerError,
-            message: `Error while uninstalling organizations`,
+            message: JSON.stringify(`Error while uninstalling organizations`),
             data: {
                 successCount: 0,
                 failureCount: organizations.length,
@@ -1119,7 +1119,7 @@ const uninstallOrganizations = async (hostName, organizations, token, veracodeOr
 
 const uninstallOrganizationEvent = async (organizationData) => {
     const {name: organizationName, organizationId, hostName} = organizationData;
-    logger.info(`Processing uninstallation for organizationId: ${organizationId}, organizationName: ${organizationName}, hostName: ${hostName}`);
+    logger.info(`Processing uninstallation for organizationId: ${JSON.stringify(organizationId)}, organizationName: ${JSON.stringify(organizationName)}, hostName: ${JSON.stringify(hostName)}`);
     try {
         const result = await upsertOrganization(organizationData);
         const {installationId, veracodeOrganizationId, veracodeUserId} = result;
@@ -1127,18 +1127,18 @@ const uninstallOrganizationEvent = async (organizationData) => {
         const scmProvider = hostName === appConfig().github_hostName ? ScmProvider.githubCloud : ScmProvider.githubGhes;
         await syncUninstallationManager(organizationName, organizationId, installationId, veracodeOrganizationId, veracodeUserId, scmProvider);
 
-        logger.info(`Successfully updated organization status to NotInstalled for organizationId: ${organizationId}, organizationName: ${organizationName}, hostName: ${hostName}, installationId: ${installationId}, veracodeOrganizationId: ${veracodeOrganizationId}, veracodeUserId: ${veracodeUserId}`);
+        logger.info(`Successfully updated organization status to NotInstalled for organizationId: ${JSON.stringify(organizationId)}, organizationName: ${JSON.stringify(organizationName)}, hostName: ${JSON.stringify(hostName)}, installationId: ${JSON.stringify(installationId)}, veracodeOrganizationId: ${JSON.stringify(veracodeOrganizationId)}, veracodeUserId: ${JSON.stringify(veracodeUserId)}`);
         return {
             status: HttpStatusCode.Ok,
-            message: `Organization ${organizationName} uninstalled successfully`
+            message: `Organization ${JSON.stringify(organizationName)} uninstalled successfully`
         };
     } catch (error) {
         const message = error instanceof Error ? error.message : String(error);
-        logger.error(`Error while uninstalling organization for organizationId: ${organizationId}, organizationName: ${organizationName}, hostName: ${hostName}: ${message} : ${error.stack || error.message || error}`);
+        logger.error(`Error while uninstalling organization for organizationId: ${JSON.stringify(organizationId)}, organizationName: ${JSON.stringify(organizationName)}, hostName: ${JSON.stringify(hostName)}: ${JSON.stringify(message)} : ${JSON.stringify(error.stack || error.message || error)}`);
         return {
             status: HttpStatusCode.InternalServerError,
-            message: `Error while uninstalling organization ${organizationName}`,
-            error: message
+            message: `Error while uninstalling organization ${JSON.stringify(organizationName)}`,
+            error: JSON.stringify(message)
         };
     }
 };
@@ -1169,7 +1169,7 @@ async function executeManualScan({ hostName, organizationId, installationId, rep
     });
 
     if (validationError) {
-        logger.error(`Manual scan validation failed: ${validationError}`);
+        logger.error(`Manual scan validation failed: ${JSON.stringify(validationError)}`);
 
         response.status = HttpStatusCode.BadRequest;
         response.message = validationError;
@@ -1180,19 +1180,19 @@ async function executeManualScan({ hostName, organizationId, installationId, rep
         // Step 1: Fetch organization details from DB using hostName, organizationId, and installationId.
         const organization = await fetchOrganizationDetailById(hostName, organizationId, installationId);
         if (!organization) {
-            logger.error(`Organization not found for manual scan. hostName: ${hostName}, organizationId: ${organizationId}, installationId: ${installationId}`);
+            logger.error(`Organization not found for manual scan. hostName: ${JSON.stringify(hostName)}, organizationId: ${JSON.stringify(organizationId)}, installationId: ${JSON.stringify(installationId)}`);
             response.status = HttpStatusCode.NotFound;
-            response.message = "Organization not found for manual scan trigger.";
+            response.message = JSON.stringify("Organization not found for manual scan trigger.");
             return response;
         }
 
         // Step 2: Fetch appInstallationId of the organization.
         const appInstallationId = organization.appInstallationId;
         if (!appInstallationId) {
-            logger.error(`appInstallationId is missing for organizationId: ${organizationId}, hostName: ${hostName}`);
+            logger.error(`appInstallationId is missing for organizationId: ${JSON.stringify(organizationId)}, hostName: ${JSON.stringify(hostName)}`);
 
             response.status = HttpStatusCode.BadRequest;
-            response.message = "App installation ID is missing for the organization.";
+            response.message = JSON.stringify("App installation ID is missing for the organization.");
             return response;
         }
 
@@ -1205,9 +1205,9 @@ async function executeManualScan({ hostName, organizationId, installationId, rep
                 probotStatus: probotResponse?.status,
                 probotMessage: probotResponse?.message,
                 probotError: probotResponse?.error,
-            })}`;
+            })}`
 
-            logger.error(errorMessage);
+            logger.error(JSON.stringify(errorMessage));
             throw new Error(errorMessage);
         }
 
@@ -1231,31 +1231,31 @@ async function executeManualScan({ hostName, organizationId, installationId, rep
         );
         
         if (!repositoryDetails?.data) {
-            logger.error(`Repository not found. repositoryName: ${repositoryName}, organizationName: ${organization.name}`);
+            logger.error(`Repository not found. repositoryName: ${JSON.stringify(repositoryName)}, organizationName: ${JSON.stringify(organization.name)}`);
 
             response.status = HttpStatusCode.NotFound;
-            response.message = "Repository not found for manual scan trigger or some error while fetching repos.";
+            response.message = JSON.stringify("Repository not found for manual scan trigger or some error while fetching repos.");
             return response;
         }
 
         const repository = repositoryDetails.data;
-        logger.info(`Repository details fetched successfully. repository: ${repository.full_name}, defaultBranch: ${repository.default_branch}`);
+        logger.info(`Repository details fetched successfully. repository: ${JSON.stringify(repository.full_name)}, defaultBranch: ${JSON.stringify(repository.default_branch)}`);
 
         // Step 5: Stop scan execution if repository is archived.
         if (repository.archived) {
-            logger.error(`Manual scan cannot be triggered because repository is archived: ${repository.full_name}`);
+            logger.error(`Manual scan cannot be triggered because repository is archived: ${JSON.stringify(repository.full_name)}`);
 
             response.status = HttpStatusCode.BadRequest;
-            response.message = "Manual scan cannot be triggered because repository is archived.";
+            response.message = JSON.stringify("Manual scan cannot be triggered because repository is archived.");
             return response;
         }
 
         // Step 6: Validate repositoryId if it is provided.
         if (repositoryId && Number(repository.id) !== Number(repositoryId)) {
-            logger.error(`Repository ID mismatch. Request repositoryId: ${repositoryId}, GitHub repositoryId: ${repository.id}`);
+            logger.error(`Repository ID mismatch. Request repositoryId: ${JSON.stringify(repositoryId)}, GitHub repositoryId: ${JSON.stringify(repository.id)}`);
 
             response.status = HttpStatusCode.BadRequest;
-            response.message = "Repository ID mismatch.";
+            response.message = JSON.stringify("Repository ID mismatch.");
             response.error = {
                 requestedRepositoryId: repositoryId,
                 actualRepositoryId: repository.id,
@@ -1270,7 +1270,7 @@ async function executeManualScan({ hostName, organizationId, installationId, rep
         let veracodeConfig = null;
 
         veracodeConfig = await readVeracodeConfigFile(octokit, null, organization.name, repositoryName, veracodeWorkflowRepoName, default_branch, hostName);
-        logger.info(`Veracode config file read successfully for repository: ${repository.full_name}`);
+        logger.info(`Veracode config file read successfully for repository: ${JSON.stringify(repository.full_name)}`);
         if (veracodeConfig?.veracode_static_scan?.analysis_branch)
             analysisBranch = veracodeConfig?.veracode_static_scan.analysis_branch;
 
@@ -1278,24 +1278,24 @@ async function executeManualScan({ hostName, organizationId, installationId, rep
         analysisBranch = analysisBranch === 'default_branch' ? default_branch : analysisBranch;
         const commitSha = await getLatestCommitShaByBranch(octokit, organization.name, repositoryName, analysisBranch);
         if (!commitSha) {
-            logger.error(`Latest commit SHA not found. repository: ${repository.full_name}, branch: ${analysisBranch}`);
+            logger.error(`Latest commit SHA not found. repository: ${JSON.stringify(repository.full_name)}, branch: ${JSON.stringify(analysisBranch)}`);
 
             response.status = HttpStatusCode.NotFound;
-            response.message = `Latest commit SHA not found for branch: ${analysisBranch}`;
+            response.message = `Latest commit SHA not found for branch: ${JSON.stringify(analysisBranch)}`;
             return response;
         }
 
         const payload = buildManualPushPayload({ repository, organization, appInstallationId, analysisBranch, commitSha });
-        logger.info(`Synthetic push payload created for manual scan. repository: ${payload.repository.full_name}, ref: ${payload.ref}`);
+        logger.info(`Synthetic push payload created for manual scan. repository: ${JSON.stringify(payload.repository.full_name)}, ref: ${JSON.stringify(payload.ref)}`);
 
         const eventHeaders = buildManualPushHeaders({ originalHeaders: headers, hostName });
         // Step 9: Load event handler and trigger push event through Probot.
         const appContext = { installationId, appInstallationId, triggeredBy: TriggerBy.SCHEDULE };
         await triggerManualPushEvent(probot, eventHeaders, payload, appContext);
 
-        logger.info(`Manual scan request processed successfully. repository: ${payload.repository.full_name}, hostName: ${hostName}`);
+        logger.info(`Manual scan request processed successfully. repository: ${JSON.stringify(payload.repository.full_name)}, hostName: ${JSON.stringify(hostName)}`);
         response.status = HttpStatusCode.Ok;
-        response.message = "Scan executed successfully.";
+        response.message = JSON.stringify("Scan executed successfully.");
         response.data = {
             hostName,
             organizationName: organization.name,
@@ -1314,8 +1314,8 @@ async function executeManualScan({ hostName, organizationId, installationId, rep
         logger.error(`Manual scan execution failed. Error: ${errorMessage}`, errorStack);
 
         response.status = error?.status || HttpStatusCode.InternalServerError;
-        response.message = "Manual scan execution failed.";
-        response.error = errorMessage;
+        response.message = JSON.stringify("Manual scan execution failed.");
+        response.error = JSON.stringify(errorMessage);
 
         return response;
     }
@@ -1331,34 +1331,34 @@ async function getProbotInstance(host) {
 
     try {
         if (!host) {
-            logger.error("GitHub host is missing while creating Probot instance.");
+            logger.error(`GitHub host is missing while creating Probot instance.`);
 
             response.status = HttpStatusCode.BadRequest;
-            response.message = "GitHub host is required to create Probot instance.";
+            response.message = JSON.stringify("GitHub host is required to create Probot instance.");
             return response;
         }
 
-        logger.info(`Creating Probot instance for host: ${host}`);
+        logger.info(`Creating Probot instance for host: ${JSON.stringify(host)}`);
 
         const probotConfig = await getConfigByHost(host);
 
         if (!probotConfig) {
-            logger.error(`No Probot configuration found for host: ${host}`);
+            logger.error(`No Probot configuration found for host: ${JSON.stringify(host)}`);
 
             response.status = HttpStatusCode.NotFound;
-            response.message = `Unknown GitHub host: ${host}`;
+            response.message = `Unknown GitHub host: ${JSON.stringify(host)}`;
             return response;
         }
 
         if (!probotConfig.probotapp) {
-            logger.error(`Probot app configuration is missing for host: ${host}`);
+            logger.error(`Probot app configuration is missing for host: ${JSON.stringify(host)}`);
 
             response.status = HttpStatusCode.NotFound;
-            response.message = `Probot app configuration not found for host: ${host}`;
+            response.message = `Probot app configuration not found for host: ${JSON.stringify(host)}`;
             return response;
         }
 
-        logger.info(`Probot configuration found for host: ${host}`);
+        logger.info(`Probot configuration found for host: ${JSON.stringify(host)}`);
 
         decryptSensitiveFields(probotConfig.probotapp);
 
@@ -1377,10 +1377,10 @@ async function getProbotInstance(host) {
         if (!webhookSecret) missingFields.push("webhookSecret");
 
         if (missingFields.length > 0) {
-            logger.error(`Missing required Probot config fields for host ${host}: ${missingFields.join(", ")}`);
+            logger.error(`Missing required Probot config fields for host ${JSON.stringify(host)}: ${JSON.stringify(missingFields.join(", "))}`);
 
             response.status = HttpStatusCode.InternalServerError;
-            response.message = `Invalid Probot configuration for host: ${host}`;
+            response.message = `Invalid Probot configuration for host: ${JSON.stringify(host)}`;
             response.error = {
                 missingFields,
             };
@@ -1398,17 +1398,17 @@ async function getProbotInstance(host) {
             probotOptions.host = host;
             probotOptions.port = 443;
 
-            logger.info(`Configured Probot for GHES host: ${host}`);
+            logger.info(`Configured Probot for GHES host: ${JSON.stringify(host)}`);
         } else {
-            logger.info(`Configured Probot for GitHub Cloud host: ${host}`);
+            logger.info(`Configured Probot for GitHub Cloud host: ${JSON.stringify(host)}`);
         }
 
         const probot = createProbot(probotOptions);
 
-        logger.info(`Probot instance created successfully for host: ${host}, app: ${name || slug || appId}`);
+        logger.info(`Probot instance created successfully for host: ${JSON.stringify(host)}, app: ${JSON.stringify(name || slug || appId)}`);
 
         response.status = HttpStatusCode.Ok;
-        response.message = "Probot instance created successfully.";
+        response.message = JSON.stringify("Probot instance created successfully.");
         response.data = probot;
 
         return response;
@@ -1418,13 +1418,13 @@ async function getProbotInstance(host) {
         const errorStack = error instanceof Error ? error.stack : undefined;
 
         logger.error(
-            `Failed to create Probot instance for host ${host}: ${errorMessage}`,
+            `Failed to create Probot instance for host ${JSON.stringify(host)}: ${JSON.stringify(errorMessage)}`,
             errorStack
         );
 
         response.status = HttpStatusCode.InternalServerError;
-        response.message = "Failed to create Probot instance.";
-        response.error = errorMessage;
+        response.message = JSON.stringify("Failed to create Probot instance.");
+        response.error = JSON.stringify(errorMessage);
 
         return response;
     }
@@ -1640,9 +1640,9 @@ const fetchAllRepositories = async (organizationId, existingRepositories) => {
         const repositories = await getAllOrgRepos(octokit, organization.name);
 
         if (!repositories || repositories.length === 0) {
-            logger.error(`Repositories not found for organizationName: ${organization.name}, organizationId: ${organizationId}, hostName: ${organization.host.name}`);
+            logger.error(`Repositories not found for organizationName: ${JSON.stringify(organization.name)}, organizationId: ${JSON.stringify(organizationId)}, hostName: ${JSON.stringify(organization.host.name)}`);
             response.status = HttpStatusCode.NotFound;
-            response.message = `Repositories not found for organizationName: ${organization.name}.`;
+            response.message = `Repositories not found for organizationName: ${JSON.stringify(organization.name)}.`;
             return response;
         }
 
@@ -1669,16 +1669,16 @@ const fetchAllRepositories = async (organizationId, existingRepositories) => {
                 repoID: repo.id,
                 name: repo.name,
             }));
-        logger.info(`Successfully fetched filtered ${filteredRepositories.length} repositories for organizationId: ${organizationId}, organizationName: ${organization.name}`);
+        logger.info(`Successfully fetched filtered ${JSON.stringify(filteredRepositories.length)} repositories for organizationId: ${JSON.stringify(organizationId)}, organizationName: ${JSON.stringify(organization.name)}`);
         response.data = filteredRepositories;
-        response.message = `Successfully fetched repositories for organizationId: ${organizationId}, organizationName: ${organization.name}`;
+        response.message = `Successfully fetched repositories for organizationId: ${JSON.stringify(organizationId)}, organizationName: ${JSON.stringify(organization.name)}`;
         return response;
     } catch (error) {
         const message = error instanceof Error ? error.message : String(error);
-        logger.warn(`Could not fetch repositories for organizationId: ${organizationId} : ${message} : ${error.stack || error.message || error}`);
+        logger.warn(`Could not fetch repositories for organizationId: ${JSON.stringify(organizationId)} : ${JSON.stringify(message)} : ${JSON.stringify(error.stack || error.message || error)}`);
         response.status = HttpStatusCode.InternalServerError;
-        response.message = `Could not fetch repositories for organizationId: ${organizationId}`;
-        response.error = message;
+        response.message = `Could not fetch repositories for organizationId: ${JSON.stringify(organizationId)}`;
+        response.error = JSON.stringify(message);
         return response;
     }
 };
@@ -1695,13 +1695,13 @@ async function getInstallationOctokitByAppInstallationId(hostName, appInstallati
 
         if (!hostName) {
             const errorMessage = `hostName is missing while creating plain Octokit instance. Params: ${JSON.stringify(logContext)}`;
-            logger.error(errorMessage);
+            logger.error(JSON.stringify(errorMessage));
             throw new Error(errorMessage);
         }
 
         if (!appInstallationId) {
             const errorMessage = `appInstallationId is missing while creating plain Octokit instance. Params: ${JSON.stringify(logContext)}`;
-            logger.error(errorMessage);
+            logger.error(JSON.stringify(errorMessage));
             throw new Error(errorMessage);
         }
 
@@ -1709,7 +1709,7 @@ async function getInstallationOctokitByAppInstallationId(hostName, appInstallati
 
         if (!Number.isFinite(parsedInstallationId)) {
             const errorMessage = `Invalid appInstallationId while creating plain Octokit instance. Params: ${JSON.stringify(logContext)}`;
-            logger.error(errorMessage);
+            logger.error(JSON.stringify(errorMessage));
             throw new Error(errorMessage);
         }
 
@@ -1724,9 +1724,9 @@ async function getInstallationOctokitByAppInstallationId(hostName, appInstallati
                     probotStatus: probotResponse?.status,
                     probotMessage: probotResponse?.message,
                     probotError: probotResponse?.error,
-                })}`;
+                })}`
 
-                logger.error(errorMessage);
+                logger.error(JSON.stringify(errorMessage));
                 throw new Error(errorMessage);
             }
 
@@ -1739,7 +1739,7 @@ async function getInstallationOctokitByAppInstallationId(hostName, appInstallati
 
         if (!probotOctokit || typeof probotOctokit.request !== "function") {
             const errorMessage = `Invalid Probot Octokit instance. rest property is missing. Params: ${JSON.stringify(logContext)}`;
-            logger.error(errorMessage);
+            logger.error(JSON.stringify(errorMessage));
             throw new Error(errorMessage);
         }
 
@@ -1774,20 +1774,20 @@ const deleteOrganizationRepositories = async (hostName, token, organizations, ve
                     const deleteResponse = await deleteRepository(hostName, token, org.name, repoName, veracodeOrganizationId, veracodeUserId);
 
                     if (deleteResponse.status === HttpStatusCode.Ok) {
-                        logger.info(`[deleteOrganizationRepositories] Successfully deleted repository ${repoName} for organization ${org.name}, hostName: ${hostName}, veracodeOrganizationId: ${veracodeOrganizationId}, veracodeUserId: ${veracodeUserId}`);
+                        logger.info(`[deleteOrganizationRepositories] Successfully deleted repository ${JSON.stringify(repoName)} for organization ${JSON.stringify(org.name)}, hostName: ${JSON.stringify(hostName)}, veracodeOrganizationId: ${JSON.stringify(veracodeOrganizationId)}, veracodeUserId: ${JSON.stringify(veracodeUserId)}`);
                         return org;
                     } else {
-                        logger.error(`[deleteOrganizationRepositories] Failed to delete repository ${repoName} for organization ${org.name}: ${deleteResponse.message}, hostName: ${hostName}, veracodeOrganizationId: ${veracodeOrganizationId}, veracodeUserId: ${veracodeUserId}`);
+                        logger.error(`[deleteOrganizationRepositories] Failed to delete repository ${JSON.stringify(repoName)} for organization ${JSON.stringify(org.name)}: ${JSON.stringify(deleteResponse.message)}, hostName: ${JSON.stringify(hostName)}, veracodeOrganizationId: ${JSON.stringify(veracodeOrganizationId)}, veracodeUserId: ${JSON.stringify(veracodeUserId)}`);
                         return {
                             ...org,
-                            error: deleteResponse.message
+                            error: JSON.stringify(deleteResponse.message)
                         };
                     }
                 } catch (err) {
-                    logger.error(`[deleteOrganizationRepositories] Error deleting repository ${repoName} for organization ${org.name}: ${err.message}, hostName: ${hostName}, veracodeOrganizationId: ${veracodeOrganizationId}, veracodeUserId: ${veracodeUserId}`);
+                    logger.error(`[deleteOrganizationRepositories] Error deleting repository ${JSON.stringify(repoName)} for organization ${JSON.stringify(org.name)}: ${JSON.stringify(err.message)}, hostName: ${JSON.stringify(hostName)}, veracodeOrganizationId: ${JSON.stringify(veracodeOrganizationId)}, veracodeUserId: ${JSON.stringify(veracodeUserId)}`);
                     return {
                         ...org,
-                        error: err instanceof Error ? err.message : String(err)
+                        error: JSON.stringify(err instanceof Error ? err.message : String(err))
                     };
                 }
             })
@@ -1814,11 +1814,11 @@ const deleteOrganizationRepositories = async (hostName, token, organizations, ve
         const successCount = deletedRepositories.length;
         const failureCount = failedRepositories.length;
 
-        logger.info(`[deleteOrganizationRepositories] Repository deletion completed. Success: ${successCount}, Failed: ${failureCount}, hostName: ${hostName}, veracodeOrganizationId: ${veracodeOrganizationId}, veracodeUserId: ${veracodeUserId}`);
+        logger.info(`[deleteOrganizationRepositories] Repository deletion completed. Success: ${JSON.stringify(successCount)}, Failed: ${JSON.stringify(failureCount)}, hostName: ${JSON.stringify(hostName)}, veracodeOrganizationId: ${JSON.stringify(veracodeOrganizationId)}, veracodeUserId: ${JSON.stringify(veracodeUserId)}`);
 
         return {
             status: HttpStatusCode.Ok,
-            message: `Successfully deleted ${successCount} repository(ies)${failureCount > 0 ? ` with ${failureCount} failure(s)` : ''}`,
+            message: `Successfully deleted ${JSON.stringify(successCount)} repository(ies)${failureCount > 0 ? ` with ${JSON.stringify(failureCount)} failure(s)` : ''}`,
             data: {
                 successCount,
                 failureCount,
@@ -1828,10 +1828,10 @@ const deleteOrganizationRepositories = async (hostName, token, organizations, ve
         };
     } catch (error) {
         const message = error instanceof Error ? error.message : String(error);
-        logger.error(`[deleteOrganizationRepositories] Error while deleting repositories for hostName: ${hostName}, veracodeOrganizationId: ${veracodeOrganizationId}, veracodeUserId: ${veracodeUserId}: ${message} : ${error.stack || error.message || error}`);
+        logger.error(`[deleteOrganizationRepositories] Error while deleting repositories for hostName: ${JSON.stringify(hostName)}, veracodeOrganizationId: ${JSON.stringify(veracodeOrganizationId)}, veracodeUserId: ${JSON.stringify(veracodeUserId)}: ${JSON.stringify(message)} : ${JSON.stringify(error.stack || error.message || error)}`);
         return {
             status: HttpStatusCode.InternalServerError,
-            message: `Error while deleting repositories`,
+            message: JSON.stringify(`Error while deleting repositories`),
             data: {
                 successCount: 0,
                 failureCount: organizations.length,
@@ -1848,18 +1848,18 @@ const linkMarketplaceOrganizations = async (organizations, veracodeOrganizationI
     try {
         // Validate required fields
         if (!organizations || !Array.isArray(organizations) || organizations.length === 0) {
-            logger.error(`[linkMarketplaceOrganizations] Invalid request. organizations must be a non-empty array, veracodeOrgId: ${veracodeOrganizationId}, veracodeUserId: ${veracodeUserId}, hostName: ${hostName}`);
+            logger.error(`[linkMarketplaceOrganizations] Invalid request. organizations must be a non-empty array, veracodeOrgId: ${JSON.stringify(veracodeOrganizationId)}, veracodeUserId: ${JSON.stringify(veracodeUserId)}, hostName: ${JSON.stringify(hostName)}`);
             return {
                 status: HttpStatusCode.BadRequest,
-                message: 'organizations must be a non-empty array'
+                message: JSON.stringify('organizations must be a non-empty array')
             };
         }
 
         if (!veracodeOrganizationId || !veracodeUserId) {
-            logger.error(`[linkMarketplaceOrganizations] Missing Veracode credentials from principal, hostName: ${hostName}`);
+            logger.error(`[linkMarketplaceOrganizations] Missing Veracode credentials from principal, hostName: ${JSON.stringify(hostName)}`);
             return {
                 status: HttpStatusCode.Unauthorized,
-                message: 'Invalid Veracode credentials'
+                message: JSON.stringify('Invalid Veracode credentials')
             };
         }
 
@@ -1868,17 +1868,17 @@ const linkMarketplaceOrganizations = async (organizations, veracodeOrganizationI
         const invalidOrg = organizations.find((org, index) => {
             const missingField = requiredFields.find(field => !org[field]);
             if (missingField) {
-                logger.error(`[linkMarketplaceOrganizations] Organization ${index + 1} missing required field '${missingField}'. Organization: ${JSON.stringify(org)}`);
+                logger.error(`[linkMarketplaceOrganizations] Organization ${JSON.stringify(index + 1)} missing required field '${JSON.stringify(missingField)}'. Organization: ${JSON.stringify(org)}`);
             }
             return missingField;
         });
 
         if (invalidOrg) {
             const missingField = requiredFields.find(field => !invalidOrg[field]);
-            logger.error(`[linkMarketplaceOrganizations] Invalid organizations payload. Missing field '${missingField}'. Expected fields: ${JSON.stringify(requiredFields)}, Received: ${JSON.stringify(organizations)}`);
+            logger.error(`[linkMarketplaceOrganizations] Invalid organizations payload. Missing field '${JSON.stringify(missingField)}'. Expected fields: ${JSON.stringify(requiredFields)}, Received: ${JSON.stringify(organizations)}`);
             return {
                 status: HttpStatusCode.BadRequest,
-                message: `Organizations must contain required fields: ${requiredFields.join(', ')}`
+                message: `Organizations must contain required fields: ${JSON.stringify(requiredFields.join(', '))}`
             };
         }
 
@@ -1914,12 +1914,12 @@ const linkMarketplaceOrganizations = async (organizations, veracodeOrganizationI
 
                     return { success: true, organization: upsertResponse };
                 } catch (error) {
-                    logger.error(`Error processing organization ${org.scmOrgId}: ${error.message}, veracodeOrgId: ${veracodeOrganizationId}, veracodeUserId: ${veracodeUserId}`);
+                    logger.error(`Error processing organization ${JSON.stringify(org.scmOrgId)}: ${JSON.stringify(error.message)}, veracodeOrgId: ${JSON.stringify(veracodeOrganizationId)}, veracodeUserId: ${JSON.stringify(veracodeUserId)}`);
                     return {
                         success: false,
                         organizationId: org.scmOrgId,
                         name: org.scmOrgName,
-                        error: error instanceof Error ? error.message : String(error)
+                        error: JSON.stringify(error instanceof Error ? error.message : String(error))
                     };
                 }
             })
@@ -1930,11 +1930,11 @@ const linkMarketplaceOrganizations = async (organizations, veracodeOrganizationI
         const successCount = linkedOrganizations.length;
         const failureCount = failedOrganizations.length;
 
-        logger.info(`[linkMarketplaceOrganizations] Organization processing completed. Success: ${successCount}, Failed: ${failureCount}, veracodeOrgId: ${veracodeOrganizationId}, veracodeUserId: ${veracodeUserId}`);
+        logger.info(`[linkMarketplaceOrganizations] Organization processing completed. Success: ${JSON.stringify(successCount)}, Failed: ${JSON.stringify(failureCount)}, veracodeOrgId: ${JSON.stringify(veracodeOrganizationId)}, veracodeUserId: ${JSON.stringify(veracodeUserId)}`);
 
         return {
             status: HttpStatusCode.Ok,
-            message: `Successfully linked ${successCount} organization(s)${failureCount > 0 ? ` with ${failureCount} failure(s)` : ''}`,
+            message: `Successfully linked ${JSON.stringify(successCount)} organization(s)${failureCount > 0 ? ` with ${JSON.stringify(failureCount)} failure(s)` : ''}`,
             data: {
                 successCount,
                 failureCount,
@@ -1946,11 +1946,11 @@ const linkMarketplaceOrganizations = async (organizations, veracodeOrganizationI
     } catch (error) {
         const errorMessage = error instanceof Error ? error.message : 'Unknown error';
         const errorStack = error instanceof Error ? error.stack : String(error);
-        logger.error(`[linkMarketplaceOrganizations] Unexpected error in service. Error: ${errorMessage}, Stack: ${errorStack}, veracodeOrgId: ${veracodeOrganizationId}, veracodeUserId: ${veracodeUserId}, organizations: ${JSON.stringify(organizations)}, hostName: ${hostName}`, error);
+        logger.error(`[linkMarketplaceOrganizations] Unexpected error in service. Error: ${JSON.stringify(errorMessage)}, Stack: ${JSON.stringify(errorStack)}, veracodeOrgId: ${JSON.stringify(veracodeOrganizationId)}, veracodeUserId: ${JSON.stringify(veracodeUserId)}, organizations: ${JSON.stringify(organizations)}, hostName: ${JSON.stringify(hostName)}`, JSON.stringify(error));
         return {
             status: HttpStatusCode.InternalServerError,
-            message: 'Unexpected error while linking marketplace organizations',
-            error: errorMessage
+            message: JSON.stringify('Unexpected error while linking marketplace organizations'),
+            error: JSON.stringify(errorMessage)
         };
     }
 };
