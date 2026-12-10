@@ -190,7 +190,7 @@ module.exports = async (eventHandler, headers) => {
             const expectedAppId = process.env.APP_ID;
 
             const appIdMatches = appId && expectedAppId && appId === Number(expectedAppId);
-            console.log(`🔍 [CHECK_RUN ANALYTICS] checkRunName: ${checkRunName}, appId: ${appId}, expectedAppId: ${expectedAppId}, match: ${appIdMatches}`);
+            console.log(`🔍 [CHECK_RUN ANALYTICS] checkRunName: ${checkRunName}, appId: ${appId}, match: ${appIdMatches}`);
 
             // Only send analytics for our Veracode scan check runs (match by app ID)
             if (appIdMatches) {
@@ -216,7 +216,7 @@ module.exports = async (eventHandler, headers) => {
                 // repository field contains the source repo (not veracode)
                 const organizationId = context.payload.organization?.id || context.payload.installation?.account?.id;
                 const veracodeOrgId = await analyticsService.getCachedVeracodeOrgId(organizationId);
-                console.log(`🔍 [CHECK_RUN ANALYTICS] checkRunName: ${checkRunName}, appId: ${appId}, organizationId: ${organizationId}, veracodeOrgId: ${veracodeOrgId || 'EMPTY'}`);
+                console.log(`🔍 [CHECK_RUN ANALYTICS] checkRunName: ${checkRunName}, appId: ${appId}`);
                 await analyticsService.processGitHubWebhook('workflow_completed', context.payload, veracodeScanConfigs, null, null, handlerError, false, veracodeOrgId);
             }
         } catch (analyticsError) {
