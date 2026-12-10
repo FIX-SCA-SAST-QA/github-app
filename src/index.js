@@ -22,7 +22,7 @@ expressApp.use((req, res, next) => {
         // Skip JSON parsing for this route
         return next();
     }
-    // Apply default JSON parser for all other routes
+    // Apply default JSON parser for all other routes.
     jsonParser(req, res, next);
 });
 
